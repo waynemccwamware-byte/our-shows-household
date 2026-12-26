@@ -1,0 +1,12 @@
+# Only site/ is public.
+[build]
+  publish = "site"
+  command = "true"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-cache"

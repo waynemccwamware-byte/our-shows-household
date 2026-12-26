@@ -1,0 +1,29 @@
+# Our Shows
+
+Our household's list of shows to watch: what is out now, what is coming, what we are waiting for, and suggestions.
+Live: https://our-shows-household.netlify.app (add `?tv` for the TV layout, `?demo` for sample data that saves nothing)
+
+Netlify deploys this repo from `main`. **A push to `main` is the deploy.** Small changes go straight to `main`; bigger ones go to a
+branch preview first, then public on Wayne's OK.
+
+- `site/`: what is public. `index.html` is the page; `parse.js` reads a typed or spoken line into a show and formats dates.
+- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze).
+- `netlify/house.mjs`, `pick.mjs`, `first.mjs`: shared code for the functions. `first.mjs` is only the starting list, used once.
+- `tools/test-parse.mjs`: run `node tools/test-parse.mjs` before any push that touches `parse.js`.
+- `package.json`: `@netlify/blobs`, which Netlify installs when it builds.
+
+## Rules
+
+- **Never clear or rewrite the saved data**: the Netlify Blobs store `our-shows` holds the list and the passcode (hashed). It is not in this repo.
+- Always this one Netlify site (`our-shows-household`, 86cf6d5f-f106-491f-85c7-316be932563c). Never create another.
+- Dates are shown as ddMMMyy (17Jan27) here, for compactness. The GeezerGeek apps use dd-mmm-yyyy.
+- Entry takes any common date format, in any order with the show and service. With no year, it is the next time that date comes.
+- Bump the version in the page footer with each change.
+- A household app: it follows the GeezerGeek apps' way of working (repo, deploys, previews, version), but it is not on
+  the Control Panel, Open Counts, the shared footer or the app-to-app navigation.
+
+## Versions
+
+- v1.2 (26-Dec-2026): moved to GitHub; version shown in the footer
+- v1.1 (26-Dec-2026): any common date format; dates shown as ddMMMyy
+- v1.0 (26-Dec-2026): show, service and date in any order

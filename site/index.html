@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Our Shows</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0c0f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-title" content="Our Shows">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<style>
+:root {
+  --page: #f3f1ec; --card: #fff; --line: #e2ddd2; --t1: #1b1d21; --t2: #5f6268; --amber: #8a5a00; --frame: #d9961a; --go: #d9961a; --on-go: #1b1306;
+  --size: 17px; --row: 48px; --gap: 16px; --pad: 20px; --round: 18px;
+}
+@media (prefers-color-scheme: dark) { :root { --page: #0b0c0f; --card: #14171c; --line: #262b33; --t1: #f4f4f5; --t2: #a4a8b0; --amber: #ebaf34; --frame: #ebaf34; --go: #ebaf34; } }
+/* The TV: 960 by 540 of these pixels, read from the couch. */
+:root.tv { --page: #0b0c0f; --card: #14171c; --line: #262b33; --t1: #fff; --t2: #b4b8c0; --amber: #ebaf34; --frame: #ebaf34; --go: #ebaf34;
+  --size: 20px; --row: 42px; --gap: 14px; --pad: 18px; --round: 20px; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--page); color: var(--t1); font: 400 var(--size)/1.3 Roboto, -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; padding: max(20px, env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left)); }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; text-align: left; cursor: pointer; touch-action: manipulation; }
+[hidden] { display: none !important; }
+main, header, footer { max-width: 1120px; margin: 0 auto; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+h1 { font-size: 1.65em; font-weight: 400; letter-spacing: -.01em; }
+h2 { font-size: 1em; font-weight: 400; color: var(--t2); padding: 14px var(--pad) 6px; }
+.go { background: var(--go); color: var(--on-go); border-radius: 999px; padding: .5em 1.15em; white-space: nowrap; }
+main { display: grid; gap: var(--gap); }
+section { background: var(--card); border-radius: var(--round); padding-bottom: 8px; min-width: 0; align-self: start; }
+.row { display: flex; align-items: baseline; gap: 14px; width: 100%; min-height: var(--row); padding: .5em var(--pad); border-radius: 14px; }
+.row .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.row .s { color: var(--t2); white-space: nowrap; }
+.row .d { width: 4.7em; flex: none; color: var(--t2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.row.near .d { color: var(--amber); }
+.none { color: var(--t2); padding: .5em var(--pad) .7em; }
+@media (hover: hover) { :root:not(.tv) .row:hover { background: color-mix(in srgb, var(--line) 55%, transparent); } }
+:focus { outline: none; }
+:focus-visible, .tv :focus { outline: 3px solid var(--frame); outline-offset: -1px; }
+.go:focus-visible, .tv .go:focus { outline-color: var(--t1); outline-offset: 3px; }
+@media (min-width: 820px) {
+  main { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+  .side { display: grid; gap: var(--gap); align-self: start; }
+}
+@media (max-width: 819px) { .side { display: contents; } #now { order: 1; } #soon { order: 2; } #waiting { order: 3; } #might { order: 4; } }
+@media (max-width: 460px) { .row { gap: 10px; } }
+
+.over { position: fixed; inset: 0; background: rgb(0 0 0 / .62); display: grid; place-items: start center; padding: max(24px, env(safe-area-inset-top)) 16px 16px; overflow: auto; z-index: 2; }
+.sheet { width: min(620px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: var(--round); padding: var(--pad); display: grid; gap: 14px; }
+.sheet h3 { font-size: 1.25em; font-weight: 400; overflow-wrap: anywhere; }
+.sheet p { color: var(--t2); }
+.sheet input { width: 100%; background: var(--page); border: 1px solid var(--line); border-radius: 12px; padding: .65em .8em; font-size: max(1em, 16px); }
+.read { min-height: 1.4em; overflow-wrap: anywhere; } .read i { font-style: normal; color: var(--t2); } .read b { font-weight: 400; color: var(--amber); }
+.seen { align-items: center; } .seen span { color: var(--t2); margin-right: 4px; } .seen button { padding: .5em 1em; display: flex; }
+.seen svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; } .down svg { transform: rotate(180deg); }
+.pick { display: flex; align-items: center; padding-right: 8px; } .pick .row { flex: 1; min-width: 0; padding-right: 6px; } .pick .s { white-space: normal; margin-left: 10px; }
+.pick .thumb { flex: none; width: 42px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: var(--t2); } .thumb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
+.from { font-size: .8em; } .from a { color: inherit; } .tv .from a { text-decoration: none; }
+.acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.acts button { border: 1px solid var(--line); border-radius: 999px; padding: .5em 1.1em; } .acts .go { border-color: transparent; }
+.acts button:disabled { opacity: .45; cursor: default; }
+#say { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--t1); color: var(--page); border-radius: 999px; padding: .55em 1.2em; display: flex; gap: 14px; align-items: center; z-index: 3; max-width: calc(100vw - 32px); }
+#say button { text-decoration: underline; text-underline-offset: 3px; }
+#say :focus { outline-color: var(--page); }
+@media (min-width: 820px) { #say { left: max(var(--pad), calc((100vw - 1120px) / 2)); transform: none; } }
+.tv body { padding: 30px 48px 40px; }
+.tv #say { left: 48px; }
+</style>
+</head>
+<body>
+<header hidden><h1>Our Shows</h1><button class="go" id="add">Add a show</button></header>
+<main hidden>
+  <div class="side">
+    <section id="now"><h2>Watch now</h2><div></div></section>
+    <section id="waiting"><h2>Waiting for news</h2><div></div></section>
+    <section id="might" hidden><h2>Shows you might like</h2><div></div></section>
+  </div>
+  <section id="soon"><h2>Coming soon</h2><div></div></section>
+</main>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.2</div></footer>
+
+<div class="over" id="door" hidden><form class="sheet">
+  <h3>Our Shows</h3><p id="doorSay"></p>
+  <input id="code" type="password" autocomplete="current-password" aria-label="Household passcode" enterkeyhint="done">
+  <div class="acts"><button class="go">Open the list</button></div>
+</form></div>
+
+<div class="over" id="write" hidden><form class="sheet" role="dialog" aria-modal="true" aria-labelledby="writeHead">
+  <h3 id="writeHead"></h3>
+  <input id="line" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="The Pitt, HBO, 17Jan27" aria-describedby="read">
+  <div class="read" id="read" aria-live="polite"></div>
+  <div class="acts"><button class="go" id="save"></button><button type="button" id="speak" hidden>Speak</button><button type="button" class="shut">Cancel</button></div>
+</form></div>
+
+<div class="over" id="about" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aboutHead">
+  <h3 id="aboutHead"></h3><p id="aboutSay"></p>
+  <div class="acts"><button id="edit">Edit</button><button id="next">Wait for the next season</button><button id="remove">Remove</button><button class="shut">Close</button></div>
+</div></div>
+<div class="over" id="maybe" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="maybeHead">
+  <h3 id="maybeHead"></h3><p id="maybeSay"></p><p id="maybeAbout"></p>
+  <div class="acts"><button class="go" id="want">Add to our list</button><button id="no">Not for us</button><button class="shut">Close</button></div>
+  <div class="acts seen"><span>Watched it?</span><button id="up" aria-label="Thumbs up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V10l4.5-8c1.4.2 2.3 1.3 2 2.8L12.8 9H19a2 2 0 0 1 2 2.4l-1.5 8A2 2 0 0 1 17.5 21zM3 10h4v11H3z"/></svg></button><button id="down" class="down" aria-label="Thumbs down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V10l4.5-8c1.4.2 2.3 1.3 2 2.8L12.8 9H19a2 2 0 0 1 2 2.4l-1.5 8A2 2 0 0 1 17.5 21zM3 10h4v11H3z"/></svg></button></div>
+  <p class="from">From <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a></p>
+</div></div>
+<div id="say" role="status" hidden><span></span><button hidden>Undo</button></div>
+
+<script src="parse.js"></script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id), ask = new URLSearchParams(location.search);
+  const TV = ask.has('tv'), DEMO = ask.has('demo');
+  document.documentElement.classList.toggle('tv', TV);
+  const today = () => Shows.iso(new Date());
+  let list = [], picked = null, doorNew = false, usedAt = Date.now(), cameFrom = null, busy = 0;
+
+  // ---- the shared list ----------------------------------------------------------------------------------------------
+  let demo = [['Slow Horses', 'Apple', '', '', true], ['Astrid', 'PBS', '2027-01-01'], ['The Pitt', 'HBO', '2027-01-07'], ['Antiques Roadshow', 'PBS', '2027-01-11'], ['The Spot', 'Hulu', '2027-01-13'],
+    ['All Creatures Great and Small', 'PBS', '2027-01-17'], ['Bookish', 'PBS', '2027-01-17'], ['Partners in Crime', 'PBS', '2027-01-22'], ['Barbershop', 'Prime', '2027-02-10'], ['Prodigies', 'Apple', '2027-02-10'],
+    ['The Land', 'Hulu', '2027-02-15'], ['Presumed Innocent', 'Apple', '2027-02-19'], ['The Morning Show', 'Apple', '2027-03-31'], ['Heated Rivalry', '', '', 'Spring?']]
+    .map((a, i) => ({ id: 'demo' + i, title: a[0], service: a[1], when: a[2], note: a[3] || '', out: !!a[4] }));
+
+  let demoMight = [['Miss Scarlet', 'PBS', 7, '2026-11-29', 'Drama, Crime, Mystery', 'A headstrong young woman in Victorian London takes over her father’s detective agency.'], ['Bad Monkey', 'Apple', 2, '2026-12-02', 'Drama, Comedy, Crime', 'A one-time detective is demoted to restaurant inspector in Southern Florida.'],
+    ['Only Murders in the Building', 'Hulu', 6, '2026-12-08', 'Comedy, Crime, Mystery', ''], ['The Gilded Age', 'HBO', 4, '2026-11-01', 'Drama, History', ''], ['The Murder of JonBenét Ramsey', 'Netflix', 1, '2026-12-10', 'Drama, Crime', '']]
+    .map((a, i) => ({ id: i + 1, title: a[0], service: a[1], season: a[2], since: a[3], genres: a[4].split(', '), about: a[5] }));
+  let demoNo = [];
+
+  async function call(method, path, body) {
+    if (DEMO && path.startsWith('might')) {
+      const id = Number(path.split('/')[1]);
+      demoNo = demoNo.filter(n => n !== id).concat(method === 'DELETE' || method === 'POST' ? id : []);
+      return { at: Date.now(), picks: demoMight.filter(p => !demoNo.includes(p.id) && !demo.some(w => w.title === p.title)) };
+    }
+    if (DEMO) {   // nothing kept, nothing sent
+      const id = path.split('/')[2];
+      if (method === 'PUT') demo = demo.filter(w => w.id !== id).concat({ ...body, id });
+      if (method === 'DELETE') demo = demo.filter(w => w.id !== id);
+      return { shows: demo.slice() };
+    }
+    const r = await fetch('/api/' + path, { method, credentials: 'same-origin', signal: AbortSignal.timeout(20000),
+      headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) });
+    const o = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(o.why || r.status), { why: o.why, status: r.status });
+    return o;
+  }
+  async function load() {
+    if (busy) return;
+    const changes = done;
+    try {
+      const got = (await call('GET', 'shows')).shows;
+      if (busy || changes !== done) return;   // changed here meanwhile: the next look has it
+      const news = JSON.stringify(got) !== JSON.stringify(list) || $('door').hidden === false || document.querySelector('main').hidden;
+      list = got; $('door').hidden = true;
+      if (news) draw();
+      if (Date.now() - mightAt > 6 * 3600e3) look();
+    } catch (e) {
+      if (e.status === 401) door(e.why === 'new');
+      else if (document.querySelector('main').hidden) { draw(); say('The list didn’t come. Check the connection.'); }
+    }
+  }
+  // ---- shows you might like: the site looks them up, a part at a time when it has been a while -------------------------
+  let might = [], fetched = 0, mightAt = 0, mightSoon, asking = false;
+  async function look(tries = 0) {
+    if (asking) return;
+    asking = true;
+    clearTimeout(mightSoon); mightAt = Date.now();
+    try {
+      const o = await call('GET', 'might'), was = JSON.stringify(might);
+      fetched = o.at || 0; asOf();
+      if (JSON.stringify(o.picks) !== was) { might = o.picks; if (!document.querySelector('main').hidden && !open()) draw(); }
+      if (o.more && tries < 12) mightSoon = setTimeout(() => look(tries + 1), 11e3);
+    } catch (e) { /* the list is what matters: these can wait for the next look */ } finally { asking = false; }
+  }
+  /** The note at the foot: when the suggestions were last looked up. */
+  function asOf() {
+    $('asOf').hidden = !fetched || document.querySelector('main').hidden;
+    if (fetched) $('asOf').textContent = '“Shows you might like” last updated ' + Shows.short(Shows.iso(new Date(fetched))) + ', ' + new Date(fetched).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  }
+  /** Off the suggestions for good, or back among them; the next in line comes up. */
+  async function turn(p, down, up) {
+    might = might.filter(x => x.id !== p.id).concat(down ? [] : [p]);
+    draw();
+    try { await (up === undefined ? call(down ? 'DELETE' : 'PUT', 'might/' + p.id) : call('POST', 'might/' + p.id, { up })); look(); return true; } catch (e) { say('Not saved. Check the connection.'); look(); return false; }
+  }
+  function maybe(p) {
+    cameFrom = document.activeElement; picked = p;
+    $('maybeHead').textContent = p.title;
+    $('maybeSay').textContent = [p.service, p.season > 1 ? 'Season ' + p.season : 'New series', Shows.short(p.since), p.genres.join(', ')].filter(Boolean).join(' · ');
+    $('maybeAbout').textContent = p.about; $('maybeAbout').hidden = !p.about;
+    $('maybe').hidden = false; $('want').focus();
+  }
+  $('want').onclick = async () => {
+    const p = picked, w = { id: crypto.randomUUID(), title: p.title, service: p.service, when: '', note: '', out: true };
+    shut();
+    might = might.filter(x => x.id !== p.id);
+    await change(w, false, p.title + ' added', async () => { await change(w, true); turn(p, false); });
+    if (list.some(x => x.id === w.id)) turn(p, true); else look();   // once watched and removed, it isn't offered again
+  };
+  const off = async (words, up) => { const p = picked; shut(); if (await turn(p, true, up)) say(p.title + words, () => turn(p, false)); if (TV && !open()) focus(document.querySelector('#might .row') || $('add')); };
+  /** From its row: the ring stays where it was, on the same thumb of the show that comes up into its place. */
+  async function thumb(p, up) {
+    const at = might.findIndex(x => x.id === p.id), saved = turn(p, true, up), rows = document.querySelectorAll('#might .pick');
+    if (TV || arrows) focus(rows.length ? rows[Math.min(at, rows.length - 1)].querySelector(up ? '.thumb:not(.down)' : '.thumb.down') : $('add'));
+    if (await saved) say(p.title + (up ? ': more like it' : ': fewer like it'), () => turn(p, false));
+  }
+  $('no').onclick = () => off(' won’t be offered again');
+  $('up').onclick = () => off(': more like it', true);
+  $('down').onclick = () => off(': fewer like it', false);
+
+  /** Shown at once, then saved; put back if it can't be. */
+  let done = 0;
+  async function change(w, gone, undo, back) {
+    const was = list.find(x => x.id === w.id);
+    list = list.filter(x => x.id !== w.id).concat(gone ? [] : [w]);
+    draw(w.id); busy++; done++;
+    try {
+      await call(gone ? 'DELETE' : 'PUT', 'shows/' + w.id, gone ? undefined : w);
+      if (undo) say(undo, back || (was ? () => change(was) : () => change(w, true)));
+    } catch (e) {
+      list = list.filter(x => x.id !== w.id).concat(was ? [was] : []);
+      draw(w.id);
+      if (e.status === 401) door(e.why === 'new'); else say(e.why === 'full' ? 'The list is full.' : 'Not saved. Check the connection.');
+    } finally { busy--; }
+  }
+
+  // ---- drawing ------------------------------------------------------------------------------------------------------
+  const el = (cls, text) => { const e = document.createElement('span'); e.className = cls; e.textContent = text; return e; };
+  const daysTo = when => Math.round((Shows.day(when) - Shows.day(today())) / 864e5);
+  function draw(keep) {
+    const g = Shows.sorted(list, today()), at = document.activeElement, id = keep || (at && at.dataset && at.dataset.id);
+    const none = { now: 'Nothing yet', soon: 'No dates yet', waiting: 'Nothing waiting' };
+    for (const k in g) {
+      $(k).lastElementChild.replaceChildren(...(g[k].length ? g[k].map(w => {
+        const b = document.createElement('button');
+        b.className = 'row'; b.dataset.id = w.id;
+        if (k === 'soon') { b.append(el('d', Shows.short(w.when))); b.classList.toggle('near', daysTo(w.when) <= 7); }
+        b.append(el('t', w.title), el('s', [k === 'waiting' ? w.note : '', w.service].filter(Boolean).join(' · ')));
+        b.onclick = () => about(w);
+        return b;
+      }) : [Object.assign(el('none', none[k]), { style: 'display:block' })]));
+    }
+    asOf();
+    $('might').hidden = !might.length;
+    $('might').lastElementChild.replaceChildren(...might.map(p => {
+      const line = document.createElement('div'), b = document.createElement('button'), t = el('t', p.title);
+      line.className = 'pick'; b.className = 'row'; b.dataset.id = 'might' + p.id;
+      t.append(' ', el('s', p.service)); b.append(t);
+      b.onclick = () => maybe(p);
+      line.append(b, ...[true, false].map(up => {
+        const h = document.createElement('button');
+        h.className = up ? 'thumb' : 'thumb down'; h.dataset.id = 'might' + p.id + (up ? 'up' : 'down');
+        h.setAttribute('aria-label', (up ? 'Thumbs up, ' : 'Thumbs down, ') + p.title);
+        h.append($('up').firstElementChild.cloneNode(true));
+        h.onclick = () => thumb(p, up);
+        return h;
+      }));
+      return line;
+    }));
+    document.querySelector('main').hidden = document.querySelector('header').hidden = false;
+    if (!open()) focus(id && document.querySelector('[data-id="' + CSS.escape(id) + '"]') || (TV && document.activeElement === document.body && $('add')));
+  }
+  function focus(e) { if (e) { e.focus({ preventScroll: true }); if (TV || arrows) e.scrollIntoView({ block: 'center' }); else e.scrollIntoView({ block: 'nearest' }); } }
+  let hush;
+  function say(text, undo) {
+    const [s, b] = $('say').children;
+    s.textContent = text; b.hidden = !undo; $('say').hidden = false;
+    b.onclick = () => { $('say').hidden = true; undo(); };
+    clearTimeout(hush); hush = setTimeout(() => { const mine = $('say').contains(document.activeElement); $('say').hidden = true; if (mine) focus($('add')); }, undo ? 9000 : 5000);
+  }
+
+  // ---- the sheets ---------------------------------------------------------------------------------------------------
+  const open = () => ['door', 'write', 'about', 'maybe'].map($).find(e => !e.hidden);
+  function shut() {
+    if (hearing) hearing.abort();
+    $('write').hidden = $('about').hidden = $('maybe').hidden = true;
+    focus(cameFrom && (cameFrom.isConnected ? cameFrom : document.querySelector('[data-id="' + CSS.escape(cameFrom.dataset.id || '') + '"]')) || (TV && $('add')));
+  }
+  function door(isNew) {
+    if (!$('door').hidden) return;
+    $('write').hidden = $('about').hidden = $('maybe').hidden = true;
+    doorNew = isNew; list = []; might = []; mightAt = fetched = 0; asOf();
+    document.querySelector('main').hidden = document.querySelector('header').hidden = true;
+    $('doorSay').textContent = isNew ? 'Choose a passcode for the household, six characters or more. Each TV, computer and phone asks for it once.' : 'The household passcode, once on this device.';
+    $('code').value = ''; $('code').autocomplete = isNew ? 'new-password' : 'current-password'; $('door').hidden = false; $('code').focus();
+  }
+  $('door').firstElementChild.onsubmit = async e => {
+    e.preventDefault();
+    const code = $('code').value.trim();
+    if (!code || (doorNew && code.length < 6)) { $('doorSay').textContent = 'Six characters or more, please.'; $('code').focus(); return; }
+    try { await call('POST', 'enter', { code }); await load(); if (TV) focus($('add')); } catch (err) {
+      $('doorSay').textContent = err.why === 'wrong' ? 'That isn’t the passcode.' : err.why === 'later' || err.status === 429 ? 'Too many tries. Wait a while.'
+        : err.why === 'again' ? 'A passcode was just chosen on another device. Give that one.' : 'No answer. Check the connection.';
+      if (err.why === 'again') doorNew = false;
+      if (err.why === 'wrong' || err.why === 'again') $('code').value = '';
+      $('code').focus();
+    }
+  };
+
+  function write(w) {
+    if ($('about').hidden) cameFrom = document.activeElement;
+    picked = w || null;
+    $('about').hidden = true; $('write').hidden = false;
+    $('writeHead').textContent = w ? 'Edit' : 'Add a show';
+    $('save').textContent = w ? 'Save' : 'Add';
+    $('line').value = w ? Shows.line(w) : '';
+    read(); $('line').focus(); $('line').setSelectionRange(999, 999);
+  }
+  function read() {
+    const w = Shows.parse($('line').value, today()), r = $('read');
+    $('save').disabled = !w.title;
+    if (!w.title) r.replaceChildren(Object.assign(document.createElement('i'), { textContent: 'Show, service and date, in any order. Only the show is needed.' }));
+    else {
+      const i = document.createElement('i'), b = document.createElement('b'), long = w.when && Shows.short(w.when);
+      i.textContent = w.service ? ' · ' + w.service : ''; b.textContent = ' · ' + (long || (w.out ? 'Out now' : w.note || 'Waiting for news'));
+      r.replaceChildren(w.title, i, b);
+    }
+    return w;
+  }
+  $('line').oninput = read;
+  $('write').firstElementChild.onsubmit = e => {
+    e.preventDefault();
+    const w = read();
+    if (!w.title) return;
+    const id = picked ? picked.id : crypto.randomUUID(), isNew = !picked;
+    shut();
+    change({ id, ...w }, false, isNew ? w.title + ' added' : 'Saved');
+  };
+  $('add').onclick = () => write();
+
+  function about(w) {
+    cameFrom = document.activeElement; picked = w;
+    const k = Shows.place(w, today());
+    $('aboutHead').textContent = w.title;
+    $('aboutSay').textContent = [w.service, w.when ? (k === 'now' ? 'Since ' : '') + Shows.short(w.when) : w.out ? 'Out now' : w.note || 'No date yet'].filter(Boolean).join(' · ');
+    $('next').hidden = k !== 'now';
+    $('about').hidden = false; $('edit').focus();
+  }
+  $('edit').onclick = () => write(picked);
+  $('next').onclick = () => { const w = picked; shut(); change({ ...w, when: '', out: false, note: 'Next season' }, false, w.title + ' is waiting for its next season'); };
+  $('remove').onclick = () => { const w = picked; shut(); change(w, true, w.title + ' removed'); if (TV) focus($('add')); };
+  document.querySelectorAll('.shut').forEach(b => b.onclick = shut);
+  ['write', 'about', 'maybe'].forEach(id => $(id).onclick = e => { if (e.target === $(id)) shut(); });
+
+  // ---- by voice, where the browser hears (Safari and Chrome on a Mac; the phone and the TV have it on their keyboards) ----
+  const Ear = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let hearing = null;
+  if (Ear && !TV && !navigator.standalone) {
+    $('speak').hidden = false;
+    $('speak').onclick = () => {
+      if (hearing) { hearing.stop(); return; }
+      const ear = hearing = new Ear();
+      ear.lang = 'en-US'; ear.interimResults = true;
+      ear.onresult = e => { $('line').value = Array.from(e.results, r => r[0].transcript).join(' '); read(); };
+      ear.onerror = e => { if (e.error !== 'aborted' && e.error !== 'no-speech') say('The microphone isn’t allowed here.'); };
+      ear.onend = () => { hearing = null; $('speak').textContent = 'Speak'; if (!$('write').hidden) (read().title ? $('save') : $('line')).focus(); };
+      $('speak').textContent = 'Listening…';
+      try { ear.start(); } catch (e) { hearing = null; $('speak').textContent = 'Speak'; }
+    };
+  }
+
+  // ---- the remote's ring, and the arrow keys --------------------------------------------------------------------------
+  let arrows = false;
+  function move(key) {
+    const from = document.activeElement, within = open() || document;
+    const all = Array.from(within.querySelectorAll('button, input')).filter(e => !e.disabled && e.offsetParent !== null || e.closest('#say:not([hidden])') && !e.hidden);
+    if (!all.includes(from)) return focus(all.find(e => e.classList.contains('row')) || all[0]);
+    const a = from.getBoundingClientRect(), down = key === 'ArrowDown', up = key === 'ArrowUp', right = key === 'ArrowRight';
+    let best = null, least = Infinity;
+    for (const e of all) {
+      if (e === from) continue;
+      const b = e.getBoundingClientRect();
+      const ahead = down ? b.top - a.bottom : up ? a.top - b.bottom : right ? b.left - a.right : a.left - b.right;
+      if (ahead < -4) continue;
+      const aside = down || up ? Math.max(0, b.left - a.right, a.left - b.right) : Math.max(0, b.top - a.bottom, a.top - b.bottom);
+      const off = down || up ? Math.abs(b.left - a.left) / 50 : Math.abs(b.top - a.top) / 50;
+      const cost = ahead + aside * 4 + off;
+      if ((down || up) && aside > 0 && from.classList.contains('row') && e.classList.contains('row')) continue;   // stay in the column
+      if (cost < least) { least = cost; best = e; }
+    }
+    if (best && key === 'ArrowLeft' && best.matches('.thumb') && !from.matches('.thumb')) best = best.parentElement.firstElementChild;   // from the other column: the show first
+    if (best) focus(best);
+    if (up && document.activeElement === $("add")) scrollTo(0, 0);
+  }
+  addEventListener('keydown', e => {
+    usedAt = Date.now();
+    if (e.key === 'Escape') { if (window.tvBack()) e.preventDefault(); return; }
+    const text = document.activeElement && document.activeElement.tagName === 'INPUT';
+    if (/^Arrow/.test(e.key) && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      if (text && /Left|Right/.test(e.key)) return;
+      arrows = true; e.preventDefault(); move(e.key);
+    } else if (e.key === 'Enter' && text && TV) {   // the TV's keyboard is done: look at how it was read, then OK
+      e.preventDefault();
+      if (!document.activeElement.value.trim()) return;   // nothing in it yet: the TV brings the keyboard
+      const go = document.activeElement.form.querySelector('.go');
+      document.activeElement.blur();
+      if (!go.disabled) go.focus(); else $('line').focus();
+    } else if (!text && !open() && !TV && (e.key === 'a' || e.key === 'n') && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); write(); }
+  });
+  addEventListener('pointerdown', () => { arrows = false; usedAt = Date.now(); });
+  /** Back on the remote: true when something was open here and is closed now. */
+  window.tvBack = () => { if (!$('write').hidden || !$('about').hidden || !$('maybe').hidden) { shut(); return true; }
+    if (TV && scrollY > 0) { focus($("add")); scrollTo(0, 0); return true; }   // up to the top first
+    return false; };
+
+  // ---- the others' changes --------------------------------------------------------------------------------------------
+  let shown = today();
+  setInterval(() => {
+    if (document.hidden || open()) return;
+    if (today() !== shown) { shown = today(); draw(); }   // midnight: a show moves to Watch now
+    if (Date.now() - usedAt < 3600e3) load();             // a page left open all day stops asking
+  }, 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { usedAt = Date.now(); if (!open()) load(); } });
+  addEventListener('focus', () => { if (!open() && Date.now() - usedAt > 30e3) load(); usedAt = Date.now(); });
+  load();
+})();
+</script>
+</body>
+</html>

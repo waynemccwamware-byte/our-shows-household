@@ -1,0 +1,21 @@
+import fs from 'node:fs';import vm from 'node:vm';
+const c=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../site/parse.js', import.meta.url),'utf8')+';globalThis.S=Shows',c);const S=c.S,T='2026-12-26';
+let n=0,bad=0;const perms=a=>a.length<2?[a]:a.flatMap((x,i)=>perms([...a.slice(0,i),...a.slice(i+1)]).map(p=>[x,...p]));
+const ck=(s,t,v,w,today=T)=>{n++;const r=S.parse(s,today);if(r.title!==t||r.service!==v||r.when!==w){bad++;if(bad<60)console.log('MISS',JSON.stringify(s),'->',r.title,'|',r.service,'|',r.when,'|',r.note)}};
+const shows=[['The Pitt','HBO','HBO'],['Slow Horses','Apple TV+','Apple'],['The Morning Show','Apple','Apple'],['Heated Rivalry','Hulu','Hulu'],['All Creatures Great and Small','PBS','PBS'],['Presumed Innocent','Prime Video','Prime']];
+const F=['1/17','01/17','17jan','17Jan','17 jan','17-Jan','jan17','Jan 17','Jan. 17','January 17','january 17th','the 17th of January','january seventeenth','17 January',
+"17jan2027","17JAN2027","17jan27","17jan'27","17-Jan-2027","17-Jan-27","17/Jan/2027","17 Jan 2027","17 Jan 27","17 Jan '27","17 January, 2027","1/17/'27","1/17/’27","1/17/27","1/17/2027","01/17/2027","1-17-2027","1-17-27","1.17.2027","17/1/2027","17.1.27","2027-01-17","2027/1/17","20270117","Jan 17 2027","Jan 17, 2027","January 17th, 2027","Jan 17 '27","Jan 17, '27","jan17 2027","Jan-17-2027","Sunday, January 17","Sun 17 Jan","Sunday 1/17","Sun, 17-Jan-2027"];
+for(const [t,p,P] of shows)for(const d of F)for(const sep of [', ',' '])for(const o of perms([t,p,d]))ck(o.join(sep),t,P,'2027-01-17');
+console.log('formats',F.length);
+for(let i=0;i<800;i++){const w=S.iso(new Date(2026,0,1+i,12));for(const [t,,P] of shows){const x={title:t,service:P,when:w,note:'',out:false};ck(S.line(x),t,P,w)}}
+// no year = next to come
+ck('The Pitt HBO 12/1','The Pitt','HBO','2027-12-01');ck('The Pitt HBO 26dec','The Pitt','HBO','2026-12-26');ck('The Pitt HBO 12/31','The Pitt','HBO','2026-12-31');
+ck('The Pitt HBO 2/10','The Pitt','HBO','2027-02-10','2027-01-05');ck('The Pitt HBO 29feb','The Pitt','HBO','2028-02-29');
+// titles that look like dates
+for(const [s,t,v,w] of [['9-1-1 ABC','9-1-1','ABC',''],['9-1-1, ABC, 8jan','9-1-1','ABC','2027-01-08'],['9-1-1 Nashville ABC 1/8','9-1-1 Nashville','ABC','2027-01-08'],['1/8 9-1-1 Nashville ABC','9-1-1 Nashville','ABC','2027-01-08'],
+['11.22.63 Hulu','11.22.63','Hulu',''],['Hulu 11.22.63','11.22.63','Hulu',''],['9/11 One Day in America Hulu','9/11 One Day in America','Hulu',''],['24, Fox, 1/8','24','Fox','2027-01-08'],['January 7, 24, Fox','24','Fox','2027-01-07'],
+['1923, Paramount+, 7jan','1923','Paramount+','2027-01-07'],['Wednesday Netflix 1/6','Wednesday','Netflix','2027-01-06'],['Station 19 ABC 7jan','Station 19','ABC','2027-01-07'],['Station 19 January 7','Station 19','','2027-01-07'],['50/50 Hulu','50/50','Hulu',''],['Open 24/7 Hulu','Open 24/7','Hulu',''],
+['May December Netflix 1/6','May December','Netflix','2027-01-06'],['The Pitt HBO 2/30','The Pitt HBO 2/30','',''],['Fallout Prime January 2027','Fallout','Prime','']])ck(s,t,v,w);
+for(const [s,k,v] of [['Heated Rivalry spring?','note','Spring?'],['The Pitt HBO out now','out',true],['Fallout Prime Jan 2027','note','Jan 2027'],['The Pitt HBO tomorrow','when','2026-12-27']]){n++;const r=S.parse(s,T);if(r[k]!==v){bad++;console.log('MISS',s,r)}}
+console.log(S.short('2027-01-07'),n,'cases',bad,'misses');
+process.exitCode = bad ? 1 : 0;

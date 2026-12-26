@@ -1,0 +1,57 @@
+/**
+ * "Shows you might like": which of the last two months' premieres are nearest the household's own list. Plain rules, no
+ * network, so check.js can try them. A show here is what `slim` keeps of a TVmaze episode.
+ */
+/**
+ * Where they can watch: the apps on their Google TV (Dad's pick, 26 Dec 2026), by TVmaze's names for them, and what the list calls
+ * each. The channels are YouTube TV's. Anything elsewhere is left out. After a change here, raise RULES in functions/might.mjs.
+ */
+const SERVICES = { 'PBS': 'PBS', 'PBS Passport': 'PBS', 'PBS Masterpiece': 'PBS', 'HBO': 'HBO', 'HBO Max': 'HBO', 'Apple TV': 'Apple', 'Apple TV+': 'Apple',
+  'Hulu': 'Hulu', 'FX on Hulu': 'Hulu', 'FX': 'Hulu', 'Prime Video': 'Prime', 'Netflix': 'Netflix', 'Disney+': 'Disney+', 'Tubi': 'Tubi',
+  'NBC': 'NBC', 'CBS': 'CBS', 'ABC': 'ABC', 'FOX': 'Fox', 'AMC': 'AMC' };
+/** Kinds nothing on the list is like. One that comes onto the list is let in. */
+const NOT = ['Fantasy', 'Supernatural', 'Science-Fiction', 'Horror', 'Children', 'Anime', 'War', 'Western', 'Adult'];
+const LEAST = 6.5, KNOWN = 90, MOST = 6, EACH = 2, DOWN = 1;
+
+export const plain = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^the /, '');
+
+/** A season's first episode as kept, or null: not a premiere, not drama or comedy, not on a service here. */
+export function slim(e) {
+  const s = e.show || (e._embedded && e._embedded.show);
+  if (!s || e.number !== 1 || s.type !== 'Scripted') return null;
+  const at = s.webChannel || s.network || {}, service = SERVICES[at.name], abroad = at.country && at.country.code !== 'US' && !s.webChannel;
+  if (!service || abroad) return null;
+  if (s.language !== 'English' && service !== 'PBS') return null;
+  const about = String(s.summary || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, '’').replace(/\s+/g, ' ').trim();
+  return { id: s.id, title: s.name, service, season: e.season, since: e.airdate, genres: s.genres || [], rating: (s.rating && s.rating.average) || 0, known: s.weight || 0, about: short(about) };
+}
+/** Whole sentences up to about 260 letters. */
+function short(t) {
+  if (t.length <= 260) return t;
+  const cut = t.slice(0, 260), end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+  return end > 80 ? cut.slice(0, end + 1) : cut.slice(0, cut.lastIndexOf(' ')) + '…';
+}
+
+/** {@code fresh}: slim ones. {@code list}: the household's shows. {@code kinds}: genres by plain(title). {@code no}: ids turned down.
+ * {@code seen}: those they have watched, {id, title, service, genres, up}: a thumb up counts as a show on the list, one down against its kinds. */
+export function pick(fresh, list, kinds, no, seen = []) {
+  const like = {}, on = {}, have = new Set(list.concat(seen).map(w => plain(w.title))), ups = seen.filter(s => s.up);
+  const told = list.map(w => kinds[plain(w.title)]).concat(ups.map(s => s.genres)).filter(k => k && k.length);
+  for (const k of told) for (const g of k) like[g] = (like[g] || 0) + 1 / told.length;
+  for (const s of seen) if (!s.up) for (const g of s.genres) like[g] = (like[g] || 0) - DOWN / Math.max(1, told.length);
+  const all = list.concat(ups);
+  for (const w of all) if (w.service) on[w.service] = (on[w.service] || 0) + 1 / all.length;
+  const best = new Map();
+  for (const s of fresh) {
+    if (have.has(plain(s.title)) || no.includes(s.id) || s.rating < LEAST || s.known < KNOWN || !s.genres.length) continue;
+    if (s.genres.some(g => NOT.includes(g) && !(like[g] > 0))) continue;
+    const taste = s.genres.reduce((n, g) => n + (like[g] || -0.15), 0);   // a kind they have none of counts against it
+    if (taste <= 0.2) continue;
+    const score = s.rating + 1.6 * Math.min(1.5, taste) + Math.min(0.8, 3 * (on[s.service] || 0)) - 0.08 * Math.min(8, s.season - 1);
+    const was = best.get(s.id);
+    if (!was || was.since < s.since) best.set(s.id, { ...s, score });
+  }
+  const count = {};
+  return [...best.values()].sort((a, b) => b.score - a.score || a.id - b.id)
+    .filter(s => (count[s.service] = (count[s.service] || 0) + 1) <= EACH).slice(0, MOST);
+}
