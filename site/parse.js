@@ -2,7 +2,8 @@
  * One line, typed or spoken, into a show: "The Pitt, HBO, January 7" or "add the pitt on hbo january seventh".
  * The parts come in any order: the date and the service are taken off the end, then off the front, and what is left is the
  * title. A date may be written any common way: 1/17, 17jan, 17jan2027, 1/17/'27, 17-Jan-2027, January 17th, 2027-01-17. With no
- * year it is the next one to come. The page shows how it was read before it is saved. No page here, so check.js can try it.
+ * year it is the next one to come. With no date at all the show is out now; a doubt about the date (TBA, Spring?, a lone ?) has it wait
+ * for news. The page shows how it was read before it is saved. No page here, so check.js can try it.
  */
 var Shows = (function () {
   const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
@@ -68,6 +69,9 @@ var Shows = (function () {
     .concat([[end('(today|tonight|tomorrow)'), relative], [end('(?:on|this|next) (' + DAYS.join('|') + ')'), weekday]]);
   const SEASON = /(?:^|[\s,])(?:in the |in |this |next )?((?:early |late |mid-?)?(?:spring|summer|fall|autumn|winter)(?: 20\d\d)?\??)$/i;
   const LOOSE = new RegExp('(?:^|[\\s,])(?:in (?:early |late |mid-?)?(' + M + '(?: 20\\d\\d)?)|in (20\\d\\d)|(' + M + ' 20\\d\\d))(\\??)$', 'i');
+  /** No date, but a word that says so: it waits. The first are only that; the others are kept as the note. */
+  const DOUBT = /(?:^|[\s,])(?:to be (?:announced|determined)|tba|tbd|no date(?: yet)?|(?:still )?waiting(?: for (?:news|a date))?|(?:date )?(?:unknown|unsure|not sure)|don['\u2019]?t know(?: when)?|(?:date|when|not sure when)\?|\?+)\??$/i;
+  const VAGUE = new RegExp('(?:[\\s,](next season|coming soon)|, ?((?:(?:early|late|mid)[- ])?(?:' + M + '|20\\d\\d))|[\\s,]((?:(?:early|late|mid)[- ])?(?:' + M + '|20\\d\\d)(?=\\?)|(?:early|late|mid)[- ](?:' + M + '|20\\d\\d)))(\\??)$', 'i');
   const NOT_SEASON = /(?:^|\s)(?:last|that|the|a|of|silent|endless|indian|we)$/i;
 
   // The same at the front of the line. What could as well begin a title ("Today", "Spring", "9/11") needs a comma after it.
@@ -110,8 +114,10 @@ var Shows = (function () {
         if (again) continue;
         let m = s.match(/(?:^|[\s,])(?:out|available|streaming|on) now$/i) || s.match(/, ?now$/i);
         if (m && cut(m).trim()) { out.out = true; s = cut(m); dated = again = true; last = 'date'; continue; }
-        m = s.match(/(?:^|[\s,])(?:to be announced|tba|tbd|no date(?: yet)?|waiting)$/i);
-        if (m && cut(m).trim()) { s = cut(m); dated = again = true; last = 'date'; continue; }
+        m = s.match(DOUBT);
+        if (m && cut(m).trim() && !(/[a-z]$/i.test(m[0]) && NOT_SEASON.test(cut(m).trim()))) { s = cut(m); dated = again = true; last = 'date'; continue; }
+        m = s.match(VAGUE);
+        if (m && cut(m).trim()) { out.note = cap((m[1] || m[2] || m[4]).toLowerCase()) + m[m.length - 1]; s = cut(m); dated = again = true; last = 'date'; continue; }
         m = s.match(SEASON);
         if (m && cut(m).trim() && !NOT_SEASON.test(cut(m).trim())) { out.note = cap(m[1].toLowerCase()); s = cut(m); dated = again = true; last = 'date'; continue; }
         m = s.match(LOOSE);
@@ -166,6 +172,7 @@ var Shows = (function () {
     // Spoken words often come without capitals.
     if (s && s === s.toLowerCase()) s = s.split(' ').map((w, i) => i && /^(?:a|an|the|of|in|on|and|or|to|at|for)$/.test(w) ? w : cap(w)).join(' ');
     out.title = s.slice(0, 120);
+    if (!dated) out.out = true;   // nothing said about when: it is there to watch
     return out;
   }
 
@@ -173,7 +180,7 @@ var Shows = (function () {
   const short = s => { const d = day(s); return pad(d.getDate()) + cap(MONTHS[d.getMonth()].slice(0, 3)) + pad(d.getFullYear() % 100); };
   /** The show as a line that parse reads the same way again: what Edit starts from. */
   function line(w) {
-    const at = w.when ? short(w.when) : w.out ? 'out now' : w.note;
+    const at = w.when ? short(w.when) : w.out ? 'out now' : w.note || 'TBA';
     const plain = !w.service && (/,/.test(w.title) || !!parse(w.title, '2000-01-01').service);
     return w.title + (w.service ? ', ' + w.service : plain ? ', ,' : '') + (at ? (plain ? ' ' : ', ') + at : '');
   }

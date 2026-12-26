@@ -84,7 +84,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon</h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.2</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.3</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -314,10 +314,10 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   function read() {
     const w = Shows.parse($('line').value, today()), r = $('read');
     $('save').disabled = !w.title;
-    if (!w.title) r.replaceChildren(Object.assign(document.createElement('i'), { textContent: 'Show, service and date, in any order. Only the show is needed.' }));
+    if (!w.title) r.replaceChildren(Object.assign(document.createElement('i'), { textContent: 'Show, service and date, in any order. No date means it’s out now; add TBA or ? if you’re waiting for one.' }));
     else {
       const i = document.createElement('i'), b = document.createElement('b'), long = w.when && Shows.short(w.when);
-      i.textContent = w.service ? ' · ' + w.service : ''; b.textContent = ' · ' + (long || (w.out ? 'Out now' : w.note || 'Waiting for news'));
+      i.textContent = w.service ? ' · ' + w.service : ''; b.textContent = ' · ' + (long || (w.out ? 'Watch now' : 'Waiting for news' + (w.note ? ', ' + w.note : '')));
       r.replaceChildren(w.title, i, b);
     }
     return w;
