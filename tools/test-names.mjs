@@ -19,6 +19,7 @@ is('nothing typed', names('', [c('RFDS')]), []);
 is('an apostrophe', fix('Sullivans Harbor', [c("Sullivan's Harbor")]), "Sullivan's Harbor");
 is('spaces and capitals', fix('vander Meer', [c('Van der Meer')]), 'Van der Meer');
 is('already right', fix("Sullivan's Harbor", [c('Sullivan\u2019s Harbor'), c('SULLIVANS HARBOR')]), '');
+is('and, or &', fix('Harbor and Lane', [c('Harbor & Lane')]), 'Harbor & Lane');
 is('no shouting', fix('Harbor Lane', [c('HARBOR LANE')]), '');
 is('another name', fix('Harbor', [c('Harbour')]), '');
 is('nothing', fix('', [c('')]), '');

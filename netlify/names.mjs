@@ -6,7 +6,7 @@ import { plain, SERVICES } from './pick.mjs';
  */
 const LEAST = 0.85, MOST = 3, FAME = 0.3, HERE = 0.15, PART = 0.6, AKA = 0.56;
 /** Letters and digits only: what is left when apostrophes, capitals, spaces and accents don't count. */
-const squash = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '');
+const squash = t => String(t || '').toLowerCase().replace(/&/g, 'and').normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '');
 const even = t => String(t || '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2013\u2014]/g, '-').trim();
 const shouts = t => t.length > 4 && /[A-Z]/.test(t) && t === t.toUpperCase();
 
