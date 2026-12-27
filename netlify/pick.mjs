@@ -11,7 +11,7 @@ export const SERVICES = { 'PBS': 'PBS', 'PBS Passport': 'PBS', 'PBS Masterpiece'
   'NBC': 'NBC', 'CBS': 'CBS', 'ABC': 'ABC', 'FOX': 'Fox', 'AMC': 'AMC' };
 /** Kinds nothing on the list is like. One that comes onto the list is let in. */
 const NOT = ['Fantasy', 'Supernatural', 'Science-Fiction', 'Horror', 'Children', 'Anime', 'War', 'Western', 'Adult', 'Animation'];
-const LEAST = 6.5, KNOWN = 90, MOST = 15, EACH = 5, DOWN = 1, TASTE = 0.6, RARE = 0.15, FIT = 3;
+const LEAST = 6.5, KNOWN = 90, MOST = 15, EACH = 5, DOWN = 1, TASTE = 0.6, RARE = 0.15, FIT = 3, LATE = 4;   // LATE: a season to start a series at is an earlier one
 
 /** Where what was looked up for the suggestions is kept. */
 export const KEPT = 'might/kept3';
@@ -57,6 +57,7 @@ export function pick(fresh, list, kinds, no, seen = [], taste = null) {
   for (const s of fresh) {
     const name = plain(s.title);
     if (before.has(name) && !(!s.movie && upto[name] && s.season > upto[name])) continue;
+    if (!s.movie && s.season >= LATE && !before.has(name)) continue;   // they never watched it, as far as is known
     if (have.has(name) || no.includes(s.id) || s.rating < LEAST || s.known < KNOWN || !s.genres.length) continue;
     if (s.genres.some(g => NOT.includes(g) && !(own[g] > 0))) continue;
     const fit = s.genres.reduce((n, g) => n + (like[g] || 0) - Math.max(0, RARE - Math.max(0, like[g] || 0)), 0);   // a kind they have little or none of counts against it
