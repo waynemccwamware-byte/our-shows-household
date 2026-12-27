@@ -41,10 +41,11 @@ and My List parts, not billing, devices or addresses. The app gets titles, kinds
   Whether thumbs are in either is not confirmed. Look at the columns first, then apply the same rules, and store as `taste/prime` or `taste/apple`.
 - **HBO Max:** unknown. **PBS:** a Viewing History page, no download found.
 
-## Where it stands (26 Dec 2026)
+## Where it stands (27 Dec 2026)
 
 - Netflix read, the rules applied, the readable list made on the MacBook (Documents, Our Shows).
-- The app's part is on the branch `netflix-taste`, tested, **not live**. The scripts that read the file are in its `tools/taste/`.
-- Movies come from TMDB (`netlify/movies.mjs`). Wayne has the key, set at Netlify as `TMDB_KEY`; not tried yet. TMDB wants its logo and notice shown, no use in an AI app, and nothing kept past 6 months.
+- Live since v1.8, with movies. The scripts that read the file are in `tools/taste/`; the Netflix taste is stored as `taste/netflix`.
+- Movies come from TMDB (`netlify/movies.mjs`). Wayne has the key, set at Netlify as `TMDB_KEY` (Production and Deploy Previews); it works. `/api/might?why` lists the movies that came. TMDB wants its logo and notice shown, no use in an AI app, and nothing kept past 6 months.
 - A new season of a series they liked is suggested, if it is past the last season they saw.
-- Next: a private test copy (a pull request makes one), Wayne enters the passcode there, send it `taste/netflix`, show Wayne the real 15, then live on a yes.
+- Next: the Prime and Apple records when they come (Wayne drops them in the chat), then a copy of the app for Sean.
+- Not done: a movie given up on after some 20 minutes doesn't count against its kind yet. Asked of Wayne: whether to leave out late seasons of series never watched.

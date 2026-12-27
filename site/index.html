@@ -290,7 +290,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     $('might').lastElementChild.replaceChildren(...might.map(p => {
       const line = document.createElement('div'), b = document.createElement('button'), t = el('t', p.title);
       line.className = 'pick'; b.className = 'row'; b.dataset.id = 'might' + p.id;
-      t.append(' ', el('s', p.service + ' · ' + kind(p))); b.append(t);
+      t.append(' ', el('s', (p.service + ' · ' + kind(p)).replaceAll(' ', '\u00a0'))); b.append(t);
       b.onclick = () => maybe(p);
       line.append(b, ...[true, false].map(up => {
         const h = document.createElement('button');
