@@ -92,6 +92,7 @@ var Shows = (function () {
   function parse(text, today) {
     let s = String(text || '').replace(/[\u2018\u2019]/g, '\u2019').replace(/\s+/g, ' ').trim().replace(/^(?:please )?add /i, '').replace(/ to (?:our|the) (?:shows|list)\.?$/i, '');
     const out = { title: '', service: '', when: '', note: '', out: false };
+    s = s.replace(/[\s,]*(https:\/\/\S+)/i, (all, url) => { out.link = url.replace(/[,.;]+$/, ''); return url === out.link ? '' : ','; }).trim();   // the show's own page, pasted in
     let dated = false, served = false, last = '';
     const cut = m => s.slice(0, m.index);
     for (let again = true; again;) {
@@ -184,6 +185,15 @@ var Shows = (function () {
     const plain = !w.service && (/,/.test(w.title) || !!parse(w.title, '2000-01-01').service);
     return w.title + (w.service ? ', ' + w.service : plain ? ', ,' : '') + (at ? (plain ? ' ' : ', ') + at : '');
   }
+  /** Where to watch it: {url, own}. own: its own page; without one a search for it, or the service's front door, where a search can't be linked to. */
+  const FIND = { Netflix: 'https://www.netflix.com/search?q=', Prime: 'https://www.primevideo.com/search?phrase=', Apple: 'https://tv.apple.com/us/search?term=', PBS: 'https://www.pbs.org/search/?q=' };
+  const DOOR = { HBO: 'https://play.hbomax.com/', Hulu: 'https://www.hulu.com/', 'Disney+': 'https://www.disneyplus.com/', Peacock: 'https://www.peacocktv.com/', 'Paramount+': 'https://www.paramountplus.com/',
+    BritBox: 'https://www.britbox.com/', Acorn: 'https://acorn.tv/', 'AMC+': 'https://www.amcplus.com/', Tubi: 'https://tubitv.com/' };
+  function watch(w) {
+    if (w.link) return { url: w.link, say: w.service ? 'Watch on ' + w.service : 'Watch' };
+    if (FIND[w.service]) return { url: FIND[w.service] + encodeURIComponent(w.title), say: 'Find on ' + w.service };
+    return DOOR[w.service] ? { url: DOOR[w.service], say: 'Open ' + w.service } : null;
+  }
   /** now, soon or waiting. */
   const place = (w, today) => w.when ? (w.when <= today ? 'now' : 'soon') : w.out ? 'now' : 'waiting';
   const byTitle = (a, b) => a.title.replace(/^the /i, '').localeCompare(b.title.replace(/^the /i, ''));
@@ -195,5 +205,5 @@ var Shows = (function () {
     g.waiting.sort(byTitle);
     return g;
   }
-  return { parse, line, place, sorted, iso, day, short };
+  return { parse, line, place, sorted, iso, day, short, watch };
 })();

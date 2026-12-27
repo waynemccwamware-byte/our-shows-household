@@ -1,5 +1,6 @@
 // Shapes and dates as TVmaze gave them on 26-Dec-2026, cut down to what is read.
 import { judge, match } from '../netlify/dates.mjs';
+import { link } from '../netlify/links.mjs';
 const T = '2026-12-26', US = { code: 'US' }, web = (name, country = null) => ({ webChannel: { name, country }, network: null }), net = (name, code) => ({ network: { name, country: { code } }, webChannel: null });
 const S = {
   pitt: { name: 'The Pitt', language: 'English', premiered: '2025-01-09', ...web('HBO Max'), _embedded: { nextepisode: { number: 1, airdate: '2027-01-07' }, seasons: [{ premiereDate: '2025-01-09' }, { premiereDate: '2026-01-08' }, { premiereDate: '2027-01-07' }] } },
@@ -39,5 +40,9 @@ go({ title: 'Heated Rivalry', service: 'HBO', note: 'Spring 2027' }, [S.rival], 
 go({ title: 'Everwood', service: 'Prime', out: true }, [S.ever], 'same');
 go({ title: 'Sterling Point', service: 'Prime', out: true }, [S.point], 'same');   // a dated second season does not take it off Watch now
 go({ title: 'Being Heumann', service: 'Apple', out: true }, [], 'unknown');
+for (const [v, on, ok] of [['https://www.netflix.com/title/81464765', , 1], ['https://tv.apple.com/us/movie/x/umc.1', 'Apple', 1], ['https://www.hbomax.com/shows/pitt-2024/e6', 'HBO', 1], ['https://www.hulu.com/series/x', 'HBO', 0],
+  ['http://www.netflix.com/title/1', , 0], ['https://netflix.com.evil.example/x', , 0], ['https://evilnetflix.com/x', , 0], ['https://x@evil.example/netflix.com', , 0], ['javascript:alert(1)', , 0], ['https://www.netflix.com/', , 0], ['', , 0]]) {
+  n++; if (!!link(v, on) !== !!ok) { bad++; console.log('MISS link', v, on); }
+}
 console.log(n, 'cases', bad, 'misses');
 process.exitCode = bad ? 1 : 0;

@@ -1,5 +1,6 @@
 import { answer, house, known, store } from '../house.mjs';
 import { judge, match } from '../dates.mjs';
+import { link } from '../links.mjs';
 
 /**
  * GET /api/dates/:id: whether TVmaze (as in might.mjs) has the same date for one show on the list. It changes nothing: the page asks for
@@ -22,7 +23,8 @@ export default async (req, context) => {
   try {
     const hit = match(w, await ask('search/shows?q=' + encodeURIComponent(w.title)));
     if (!hit) return answer({ is: 'unknown' });
-    return answer(judge(w, await ask('shows/' + hit.show.id + '?embed[]=nextepisode&embed[]=seasons'), hit.sure, today));
+    const page = hit.sure ? link(hit.show.officialSite, w.service) : '';
+    return answer({ ...judge(w, await ask('shows/' + hit.show.id + '?embed[]=nextepisode&embed[]=seasons'), hit.sure, today), ...(page && { link: page }) });
   } catch (e) {
     return answer({ why: e.busy ? 'busy' : 'down' }, 503);
   }

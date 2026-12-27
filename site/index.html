@@ -68,7 +68,7 @@ section { background: var(--card); border-radius: var(--round); padding-bottom: 
 footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 .from { font-size: .8em; } .from a { color: inherit; } .tv .from a { text-decoration: none; }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; }
-.acts button { border: 1px solid var(--line); border-radius: 999px; padding: .5em 1.1em; } .acts .go { border-color: transparent; }
+.acts button { border: 1px solid var(--line); border-radius: 999px; padding: .5em 1.1em; } .acts .go { border-color: transparent; } a.go { text-decoration: none; }
 .acts button:disabled { opacity: .45; cursor: default; }
 #say { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--t1); color: var(--page); border-radius: 999px; padding: .55em 1.2em; display: flex; gap: 14px; align-items: center; z-index: 3; max-width: calc(100vw - 32px); }
 #say button { text-decoration: underline; text-underline-offset: 3px; }
@@ -88,7 +88,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon</h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.5.1</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.6</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -105,7 +105,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 
 <div class="over" id="about" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aboutHead">
   <h3 id="aboutHead"></h3><p id="aboutSay"></p>
-  <div class="acts"><button id="edit">Edit</button><button id="mark">Date is confirmed</button><button id="next">Wait for the next season</button><button id="remove">Remove</button><button class="shut">Close</button></div>
+  <div class="acts"><a class="go" id="watch" target="_blank" rel="noopener"></a><button id="edit">Edit</button><button id="mark">Date is confirmed</button><button id="next">Wait for the next season</button><button id="remove">Remove</button><button class="shut">Close</button></div>
 </div></div>
 <div class="over" id="check" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="checkHead">
   <h3 id="checkHead">Confirm dates</h3><p id="checkSay" aria-live="polite"></p><div class="moved" id="moved"></div><p id="unsure" class="from"></p>
@@ -345,6 +345,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     const id = picked ? picked.id : crypto.randomUUID(), isNew = !picked;
     shut();
     if (picked && picked.when === w.when) w.sure = picked.sure;
+    if (picked && !w.link && picked.title === w.title && picked.service === w.service) w.link = picked.link;
     change({ id, ...w }, false, isNew ? w.title + ' added' : 'Saved');
   };
   $('add').onclick = () => write();
@@ -376,12 +377,12 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       if (!o) { unsure.push(w); if (++down === 3 && !same && !moved.length) break; }
       else if (o.is === 'same') {
         same++;
-        const now = list.find(x => x.id === w.id);
-        if (w.when && now && now.when === w.when && now.sure !== w.when) await change({ ...now, sure: w.when });   // its date turns green
+        const now = list.find(x => x.id === w.id), green = w.when && now && now.when === w.when && now.sure !== w.when;
+        if (now && (green || o.link && !now.link)) await change({ ...now, sure: green ? w.when : now.sure, link: now.link || o.link });   // its date turns green, and Watch knows its page
         if (mine !== checking) return;
       }
       else if (o.is === 'change') {
-        moved.push({ w, when: o.when });
+        moved.push({ w, when: o.when, link: o.link });
         const p = document.createElement('p'), b = document.createElement('b');
         b.textContent = (w.when ? Shows.short(w.when) : w.note || (w.out ? 'out now' : 'no date')) + ' → ' + Shows.short(o.when);
         p.append(w.title + ' ', b); $('moved').append(p);
@@ -396,11 +397,11 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     if (moved.length) { $('update').textContent = 'Update ' + many(moved.length, 'date', 'dates'); $('update').hidden = false; $('update').focus(); }
   };
   $('update').onclick = async () => {
-    const todo = moved.map(m => ({ was: list.find(x => x.id === m.w.id), when: m.when })).filter(m => m.was);
+    const todo = moved.map(m => ({ was: list.find(x => x.id === m.w.id), when: m.when, link: m.link })).filter(m => m.was);
     shut();
     const ok = [];
     for (const m of todo) {
-      await change({ ...m.was, when: m.when, sure: m.when, note: '', out: false });
+      await change({ ...m.was, when: m.when, sure: m.when, note: '', out: false, link: m.was.link || m.link });
       if ((list.find(x => x.id === m.was.id) || {}).when === m.when) ok.push(m.was);
     }
     if (ok.length === todo.length) say(many(ok.length, 'date', 'dates') + ' updated', async () => { for (const w of ok) await change(w); });
@@ -412,7 +413,11 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     $('aboutHead').textContent = w.title;
     $('aboutSay').textContent = [w.service, w.when ? (k === 'now' ? 'Since ' : '') + Shows.short(w.when) + (w.sure === w.when ? ', confirmed' : '') : w.out ? 'Out now' : w.note || 'No date yet'].filter(Boolean).join(' · ');
     $('next').hidden = k !== 'now'; $('mark').hidden = k !== 'soon' || w.sure === w.when;
-    $('about').hidden = false; $('edit').focus();
+    // The TV's home screen keeps this page to itself: there the button waits until that can open the services (?opens).
+    const at = k !== 'soon' && (!TV || ask.has('opens')) && Shows.watch(w);
+    $('watch').hidden = !at;
+    if (at) { $('watch').href = at.url; $('watch').textContent = at.say; $('watch').target = TV ? '' : '_blank'; }
+    $('about').hidden = false; (at ? $('watch') : $('edit')).focus();
   }
   $('edit').onclick = () => write(picked);
   $('mark').onclick = () => { const w = picked; shut(); change({ ...w, sure: w.when }, false, w.title + ': date confirmed'); };
@@ -442,7 +447,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   let arrows = false;
   function move(key) {
     const from = document.activeElement, within = open() || document;
-    const all = Array.from(within.querySelectorAll('button, input')).filter(e => !e.disabled && e.offsetParent !== null || e.closest('#say:not([hidden])') && !e.hidden);
+    const all = Array.from(within.querySelectorAll('button, input, a.go')).filter(e => !e.disabled && e.offsetParent !== null || e.closest('#say:not([hidden])') && !e.hidden);
     if (!all.includes(from)) return focus(all.find(e => e.classList.contains('row')) || all[0]);
     const a = from.getBoundingClientRect(), down = key === 'ArrowDown', up = key === 'ArrowUp', right = key === 'ArrowRight';
     let best = null, least = Infinity;

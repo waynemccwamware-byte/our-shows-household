@@ -22,12 +22,17 @@ branch preview first, then public on Wayne's OK.
 - No date means out now (Watch now). Any doubt about the date (TBA, `?`, a season, a month or year alone) means Waiting for news.
 - Confirm dates never trusts a foreign air date: imports (most PBS dramas) come back as not confirmed and stay as they are.
 - A show's `sure` is the date that was confirmed, green while it equals `when`; the server drops it when the date changes.
+- A show's `link` is its own page at the service. Paste one into the line under Edit to set it; Confirm dates fills it in where TVmaze has it. Without
+  one, the button searches the service, or opens its front door (HBO and Hulu take no link to a search). `netlify/links.mjs` says which sites are kept.
+- The TV's home screen (spiffyspaceman/parents-tv, `OurShows.java`) lets no other site open, so `?tv` hides the Watch button unless it also has `?opens`.
+- This repo is the only source. The copy in parents-tv (`web/our-shows`) is older: never publish from it.
 - Bump the version in the page footer with each change.
 - A household app: it follows the GeezerGeek apps' way of working (repo, deploys, previews, version), but it is not on
   the Control Panel, Open Counts, the shared footer or the app-to-app navigation.
 
 ## Versions
 
+- v1.6 (26-Dec-2026): a Watch button on shows in Watch now and Waiting for news, to the show's own page at its service
 - v1.5.1 (26-Dec-2026): Back and Escape close Confirm dates too
 - v1.5 (26-Dec-2026): a confirmed date is green, by Confirm dates or by "Date is confirmed" on the show
 - v1.4 (26-Dec-2026): Confirm dates button, checked against TVmaze; moved dates are saved only by Update

@@ -25,5 +25,9 @@ for(const [t,p,P] of shows){pl(t,t,'','now');for(const s of [t+' '+p,t+', '+p,p+
   pl(`${t}, ${p}, 2027`,t,P,'waiting','2027');pl(`${t}, ${p}, March`,t,P,'waiting','March');
   for(const w of [{note:'',out:false},{note:'',out:true},{note:'Spring?',out:false},{note:'Next season',out:false},{note:'Early 2027',out:false},{note:'January?',out:false}])for(const v of [P,'']){const x={title:t,service:v,when:'',...w};pl(S.line(x),t,v,S.place(x,T),w.note)}}
 for(const [s,t,v] of [['Who Do You Think You Are? NBC','Who Do You Think You Are?','NBC'],['1923 Paramount+','1923','Paramount+'],['9-1-1 ABC','9-1-1','ABC'],['The Waiting Hulu','The Waiting','Hulu'],['Into the Unknown Hulu','Into the Unknown','Hulu'],['Who Do You Think You Are?','Who Do You Think You Are?',''],['Reservation Dogs Hulu','Reservation Dogs','Hulu'],['The Last of Us HBO','The Last of Us','HBO']])pl(s,t,v,'now');
+// the show's own page, pasted into the line
+for(const s of ['Everwood, Prime, https://www.primevideo.com/detail/0G0', 'https://www.primevideo.com/detail/0G0 Everwood Prime', 'Everwood https://www.primevideo.com/detail/0G0, Prime, out now']){n++;const r=S.parse(s,T);if(r.title!=='Everwood'||r.service!=='Prime'||r.link!=='https://www.primevideo.com/detail/0G0'||!r.out){bad++;console.log('MISS',s,r)}}
+for(const [w,say,url] of [[{title:'A & B',service:'Prime'},'Find on Prime','https://www.primevideo.com/search?phrase=A%20%26%20B'],[{title:'X',service:'HBO'},'Open HBO','https://play.hbomax.com/'],[{title:'X',service:'HBO',link:'https://www.hbomax.com/x'},'Watch on HBO','https://www.hbomax.com/x']]){n++;const r=S.watch(w);if(!r||r.say!==say||r.url!==url){bad++;console.log('MISS',w,r)}}
+n++;if(S.watch({title:'X',service:''})!==null)bad++;
 console.log(S.short('2027-01-07'),n,'cases',bad,'misses');
 process.exitCode = bad ? 1 : 0;
