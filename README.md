@@ -7,9 +7,10 @@ Netlify deploys this repo from `main`. **A push to `main` is the deploy.** Small
 branch preview first, then public on Wayne's OK.
 
 - `site/`: what is public. `index.html` is the page; `parse.js` reads a typed or spoken line into a show and formats dates.
-- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze).
-- `netlify/house.mjs`, `pick.mjs`, `first.mjs`: shared code for the functions. `first.mjs` is only the starting list, used once.
+- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `dates` (Confirm dates, from TVmaze).
+- `netlify/house.mjs`, `pick.mjs`, `dates.mjs`, `first.mjs`: shared code for the functions. `first.mjs` is only the starting list, used once.
 - `tools/test-parse.mjs`: run `node tools/test-parse.mjs` before any push that touches `parse.js`.
+- `tools/test-dates.mjs`: the same for `netlify/dates.mjs`.
 - `package.json`: `@netlify/blobs`, which Netlify installs when it builds.
 
 ## Rules
@@ -19,12 +20,14 @@ branch preview first, then public on Wayne's OK.
 - Dates are shown as ddMMMyy (17Jan27) here, for compactness. The GeezerGeek apps use dd-mmm-yyyy.
 - Entry takes any common date format, in any order with the show and service. With no year, it is the next time that date comes.
 - No date means out now (Watch now). Any doubt about the date (TBA, `?`, a season, a month or year alone) means Waiting for news.
+- Confirm dates never trusts a foreign air date: imports (most PBS dramas) come back as not confirmed and stay as they are.
 - Bump the version in the page footer with each change.
 - A household app: it follows the GeezerGeek apps' way of working (repo, deploys, previews, version), but it is not on
   the Control Panel, Open Counts, the shared footer or the app-to-app navigation.
 
 ## Versions
 
+- v1.4 (26-Dec-2026): Confirm dates button, checked against TVmaze; nothing is saved until Update
 - v1.3 (26-Dec-2026): a show entered with no date goes to Watch now; TBA, `?`, "Spring?" and the like go to Waiting for news
 - v1.2 (26-Dec-2026): moved to GitHub; version shown in the footer
 - v1.1 (26-Dec-2026): any common date format; dates shown as ddMMMyy

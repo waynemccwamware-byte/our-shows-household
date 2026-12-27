@@ -32,6 +32,8 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 h1 { font-size: 1.65em; font-weight: 400; letter-spacing: -.01em; }
 h2 { font-size: 1em; font-weight: 400; color: var(--t2); padding: 14px var(--pad) 6px; }
 .go { background: var(--go); color: var(--on-go); border-radius: 999px; padding: .5em 1.15em; white-space: nowrap; }
+.top { display: flex; gap: 10px; }
+#confirm { border: 1px solid var(--line); border-radius: 999px; padding: .5em 1.15em; white-space: nowrap; color: var(--t2); }
 main { display: grid; gap: var(--gap); }
 section { background: var(--card); border-radius: var(--round); padding-bottom: 8px; min-width: 0; align-self: start; }
 .row { display: flex; align-items: baseline; gap: 14px; width: 100%; min-height: var(--row); padding: .5em var(--pad); border-radius: 14px; }
@@ -49,7 +51,9 @@ section { background: var(--card); border-radius: var(--round); padding-bottom: 
   .side { display: grid; gap: var(--gap); align-self: start; }
 }
 @media (max-width: 819px) { .side { display: contents; } #now { order: 1; } #soon { order: 2; } #waiting { order: 3; } #might { order: 4; } }
-@media (max-width: 460px) { .row { gap: 10px; } }
+@media (max-width: 460px) { .row { gap: 10px; } header { gap: 8px; } h1 { font-size: 1.4em; white-space: nowrap; } .top { gap: 6px; } .top button { font-size: .85em; padding: .6em .85em; } }
+@media (max-width: 380px) { h1 { font-size: 1.25em; } .top button { font-size: .8em; padding: .65em .7em; } }
+.moved { display: grid; gap: 8px; } .moved b { font-weight: 400; color: var(--amber); white-space: nowrap; }
 
 .over { position: fixed; inset: 0; background: rgb(0 0 0 / .62); display: grid; place-items: start center; padding: max(24px, env(safe-area-inset-top)) 16px 16px; overflow: auto; z-index: 2; }
 .sheet { width: min(620px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: var(--round); padding: var(--pad); display: grid; gap: 14px; }
@@ -75,7 +79,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 </style>
 </head>
 <body>
-<header hidden><h1>Our Shows</h1><button class="go" id="add">Add a show</button></header>
+<header hidden><h1>Our Shows</h1><div class="top"><button id="confirm">Confirm dates</button><button class="go" id="add">Add a show</button></div></header>
 <main hidden>
   <div class="side">
     <section id="now"><h2>Watch now</h2><div></div></section>
@@ -84,7 +88,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon</h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.3</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.4</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -102,6 +106,11 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 <div class="over" id="about" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aboutHead">
   <h3 id="aboutHead"></h3><p id="aboutSay"></p>
   <div class="acts"><button id="edit">Edit</button><button id="next">Wait for the next season</button><button id="remove">Remove</button><button class="shut">Close</button></div>
+</div></div>
+<div class="over" id="check" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="checkHead">
+  <h3 id="checkHead">Confirm dates</h3><p id="checkSay" aria-live="polite"></p><div class="moved" id="moved"></div><p id="unsure" class="from"></p>
+  <div class="acts"><button class="go" id="update" hidden></button><button class="shut">Close</button></div>
+  <p class="from">Dates from <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a></p>
 </div></div>
 <div class="over" id="maybe" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="maybeHead">
   <h3 id="maybeHead"></h3><p id="maybeSay"></p><p id="maybeAbout"></p>
@@ -136,6 +145,10 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       const id = Number(path.split('/')[1]);
       demoNo = demoNo.filter(n => n !== id).concat(method === 'DELETE' || method === 'POST' ? id : []);
       return { at: Date.now(), picks: demoMight.filter(p => !demoNo.includes(p.id) && !demo.some(w => w.title === p.title)) };
+    }
+    if (DEMO && path.startsWith('dates')) {
+      const w = demo.find(x => 'dates/' + x.id === path);
+      return w.title === 'The Spot' ? { is: 'change', when: '2027-01-20' } : { is: w.service === 'PBS' || !w.when && !w.out ? 'unknown' : 'same' };
     }
     if (DEMO) {   // nothing kept, nothing sent
       const id = path.split('/')[2];
@@ -275,15 +288,17 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   }
 
   // ---- the sheets ---------------------------------------------------------------------------------------------------
-  const open = () => ['door', 'write', 'about', 'maybe'].map($).find(e => !e.hidden);
+  const open = () => ['door', 'write', 'about', 'maybe', 'check'].map($).find(e => !e.hidden);
   function shut() {
     if (hearing) hearing.abort();
-    $('write').hidden = $('about').hidden = $('maybe').hidden = true;
+    checking++;
+    $('write').hidden = $('about').hidden = $('maybe').hidden = $('check').hidden = true;
     focus(cameFrom && (cameFrom.isConnected ? cameFrom : document.querySelector('[data-id="' + CSS.escape(cameFrom.dataset.id || '') + '"]')) || (TV && $('add')));
   }
   function door(isNew) {
     if (!$('door').hidden) return;
-    $('write').hidden = $('about').hidden = $('maybe').hidden = true;
+    checking++;
+    $('write').hidden = $('about').hidden = $('maybe').hidden = $('check').hidden = true;
     doorNew = isNew; list = []; might = []; mightAt = fetched = 0; asOf();
     document.querySelector('main').hidden = document.querySelector('header').hidden = true;
     $('doorSay').textContent = isNew ? 'Choose a passcode for the household, six characters or more. Each TV, computer and phone asks for it once.' : 'The household passcode, once on this device.';
@@ -333,6 +348,58 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   };
   $('add').onclick = () => write();
 
+  // ---- confirm dates: one show at a time, for TVmaze's sake; nothing is saved until Update -----------------------------
+  let checking = 0, moved = [];
+  const rest = ms => new Promise(go => setTimeout(go, ms));
+  const many = (n, one, more) => n + ' ' + (n === 1 ? one : more);
+  $('confirm').onclick = async () => {
+    cameFrom = document.activeElement;
+    const mine = ++checking, g = Shows.sorted(list, today()), all = [...g.now, ...g.soon, ...g.waiting], unsure = [];
+    let same = 0, down = 0;
+    moved = []; $('moved').replaceChildren(); $('unsure').textContent = ''; $('update').hidden = true;
+    $('checkSay').textContent = all.length ? '' : 'Nothing on the list yet.';
+    $('check').hidden = false; $('check').querySelector('.shut').focus();
+    for (const [i, w] of all.entries()) {
+      $('checkSay').textContent = 'Checking ' + (i + 1) + ' of ' + all.length + ': ' + w.title;
+      let o = null;
+      const until = rest(DEMO ? 40 : 1100);
+      for (let tries = 0; tries < 3 && !o; tries++) {
+        try { o = await call('GET', 'dates/' + w.id); } catch (e) {
+          if (mine !== checking) return;
+          if (e.status === 401) return door(e.why === 'new');
+          if (e.why !== 'busy') break;
+          await rest(4000);
+        }
+        if (mine !== checking) return;
+      }
+      if (!o) { unsure.push(w); if (++down === 3 && !same && !moved.length) break; }
+      else if (o.is === 'same') same++;
+      else if (o.is === 'change') {
+        moved.push({ w, when: o.when });
+        const p = document.createElement('p'), b = document.createElement('b');
+        b.textContent = (w.when ? Shows.short(w.when) : w.note || (w.out ? 'out now' : 'no date')) + ' → ' + Shows.short(o.when);
+        p.append(w.title + ' ', b); $('moved').append(p);
+      } else unsure.push(w);
+      await until;
+      if (mine !== checking) return;
+    }
+    if (!all.length) return;
+    if (down === 3 && !same && !moved.length) { $('checkSay').textContent = 'No answer. Try again in a while.'; return; }
+    $('checkSay').textContent = many(same, 'date', 'dates') + ' confirmed, ' + (moved.length ? moved.length + ' to update' : 'nothing to update') + '.';
+    if (unsure.length) $('unsure').textContent = 'Not listed with a US date, so left as they are: ' + unsure.map(w => w.title).join(', ') + '.';
+    if (moved.length) { $('update').textContent = 'Update ' + many(moved.length, 'date', 'dates'); $('update').hidden = false; $('update').focus(); }
+  };
+  $('update').onclick = async () => {
+    const todo = moved.map(m => ({ was: list.find(x => x.id === m.w.id), when: m.when })).filter(m => m.was);
+    shut();
+    const ok = [];
+    for (const m of todo) {
+      await change({ ...m.was, when: m.when, note: '', out: false });
+      if ((list.find(x => x.id === m.was.id) || {}).when === m.when) ok.push(m.was);
+    }
+    if (ok.length === todo.length) say(many(ok.length, 'date', 'dates') + ' updated', async () => { for (const w of ok) await change(w); });
+  };
+
   function about(w) {
     cameFrom = document.activeElement; picked = w;
     const k = Shows.place(w, today());
@@ -345,7 +412,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   $('next').onclick = () => { const w = picked; shut(); change({ ...w, when: '', out: false, note: 'Next season' }, false, w.title + ' is waiting for its next season'); };
   $('remove').onclick = () => { const w = picked; shut(); change(w, true, w.title + ' removed'); if (TV) focus($('add')); };
   document.querySelectorAll('.shut').forEach(b => b.onclick = shut);
-  ['write', 'about', 'maybe'].forEach(id => $(id).onclick = e => { if (e.target === $(id)) shut(); });
+  ['write', 'about', 'maybe', 'check'].forEach(id => $(id).onclick = e => { if (e.target === $(id)) shut(); });
 
   // ---- by voice, where the browser hears (Safari and Chrome on a Mac; the phone and the TV have it on their keyboards) ----
   const Ear = window.SpeechRecognition || window.webkitSpeechRecognition;

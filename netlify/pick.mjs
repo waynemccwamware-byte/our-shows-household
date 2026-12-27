@@ -6,7 +6,7 @@
  * Where they can watch: the apps on their Google TV (Dad's pick, 26 Dec 2026), by TVmaze's names for them, and what the list calls
  * each. The channels are YouTube TV's. Anything elsewhere is left out. After a change here, raise RULES in functions/might.mjs.
  */
-const SERVICES = { 'PBS': 'PBS', 'PBS Passport': 'PBS', 'PBS Masterpiece': 'PBS', 'HBO': 'HBO', 'HBO Max': 'HBO', 'Apple TV': 'Apple', 'Apple TV+': 'Apple',
+export const SERVICES = { 'PBS': 'PBS', 'PBS Passport': 'PBS', 'PBS Masterpiece': 'PBS', 'HBO': 'HBO', 'HBO Max': 'HBO', 'Apple TV': 'Apple', 'Apple TV+': 'Apple',
   'Hulu': 'Hulu', 'FX on Hulu': 'Hulu', 'FX': 'Hulu', 'Prime Video': 'Prime', 'Netflix': 'Netflix', 'Disney+': 'Disney+', 'Tubi': 'Tubi',
   'NBC': 'NBC', 'CBS': 'CBS', 'ABC': 'ABC', 'FOX': 'Fox', 'AMC': 'AMC' };
 /** Kinds nothing on the list is like. One that comes onto the list is let in. */
