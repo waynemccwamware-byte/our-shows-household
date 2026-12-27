@@ -302,11 +302,11 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     const same = () => { const now = list.find(x => x.id === w.id); return now && now.title === w.title ? now : null; };
     if (!same()) return;
     cameFrom = document.activeElement;
-    $('meantSay').textContent = 'No show found called “' + w.title + '”.';
+    $('meantSay').textContent = 'You typed “' + w.title + '”.';
     $('names').replaceChildren(...near.map(n => {
       const b = document.createElement('button');
       b.append(n.title, el('s', n.service ? ' · ' + n.service : ''));
-      b.onclick = () => { const now = same(); shut(); if (now) change({ ...now, title: n.title, service: now.service || n.service || '', link: '' }, false, 'Now ' + n.title); };
+      b.onclick = () => { const now = same(); shut(); if (now) change({ ...now, title: n.title, link: '' }, false, 'Now ' + n.title); };
       return b;
     }));
     $('mine').onclick = () => { const now = same(); shut(); if (now) change({ ...now, named: now.title }, false, 'Kept as ' + now.title); };
@@ -450,7 +450,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       }
       if (o && (o.service || o.near)) {   // on the list without one, or with one it isn’t on: shown, and saved with Update
         const b = document.createElement('b'), when = o.is === 'change' ? o.when : '', name = o.near ? o.near[0].title : '', p = document.createElement(name ? 'button' : 'p');
-        const m = { w, when, same: o.is === 'same', service: o.service || (name && !w.service && o.near[0].service) || '', name, keep: false, found: o.service, link: '' };
+        const m = { w, when, same: o.is === 'same', service: o.service || '', name, keep: false, link: '' };
         moved.push(m);
         if (name) {   // its own tick: taken off, the name stays and isn’t asked about again
           p.type = 'button'; p.className = 'tick'; p.setAttribute('role', 'checkbox'); p.setAttribute('aria-checked', 'true');
@@ -488,7 +488,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     if (moved.length) { $('update').textContent = 'Update ' + (moved.some(m => m.service || m.name) ? many(moved.length, 'show', 'shows') : many(moved.length, 'date', 'dates')); $('update').hidden = false; $('update').focus(); }
   };
   $('update').onclick = async () => {
-    const todo = moved.map(m => ({ w: m.w, was: list.find(x => x.id === m.w.id), when: m.when, same: m.same, service: m.keep && !m.found ? '' : m.service, name: m.name, keep: m.keep, link: m.link })).filter(m => m.was && (!m.name || m.was.title === m.w.title) && (!m.service || m.was.service === m.w.service));
+    const todo = moved.map(m => ({ w: m.w, was: list.find(x => x.id === m.w.id), when: m.when, same: m.same, service: m.service, name: m.name, keep: m.keep, link: m.link })).filter(m => m.was && (!m.name || m.was.title === m.w.title) && (!m.service || m.was.service === m.w.service));
     shut();
     const ok = [];
     for (const m of todo) {

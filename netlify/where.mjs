@@ -2,7 +2,7 @@ import { plain, SERVICES } from './pick.mjs';
 import { match } from './dates.mjs';
 import { ask, AT } from './movies.mjs';
 import { pbs, pbsPage, reader } from './find.mjs';
-import { fix, near, ofKept, ofTmdb, ofTvmaze } from './names.mjs';
+import { better, fix, near, ofKept, ofTmdb, ofTvmaze } from './names.mjs';
 
 /**
  * Which service has a show, when the list doesn't say. PBS's own page of that name comes first (TMDB hardly knows PBS); then a show
@@ -85,7 +85,8 @@ export async function where(title, search = maze(title), kept = null) {
   const got = service ? { service, all: [...new Set([service, ...(said.all || []), ...channels(title, found)])] } : { why: said.why };
   if (!kept || got.why === 'down') return got;
   let all = [...ofTvmaze(title, found), ...ofTmdb(results)], right = fix(title, all);
-  if (!right && (service || got.why === 'two')) return got;
+  if (!right && service) return got;
+  if (!right && got.why === 'two') { const other = better(title, all); return other.length ? { ...got, near: other } : got; }
   if (!right) {
     all = all.concat(ofKept(await kept().catch(() => null)));
     right = fix(title, all);
@@ -95,7 +96,11 @@ export async function where(title, search = maze(title), kept = null) {
       right = fix(title, all);
     }
   }
-  if (right) return { ...(service ? got : await where(right)), fix: right };
+  if (right) {   // put right by itself only when that finds it: else it may be another, and they are asked
+    const its = service ? got : await where(right);
+    if (its.service) return { ...its, fix: right };
+    all = all.concat(ofKept(await kept().catch(() => null)));
+  }
   const maybe = near(title, all);
   return maybe.length ? { ...got, near: maybe } : got;
 }

@@ -48,8 +48,14 @@ export function near(typed, all) {
     .filter(({ c }) => !seen.has(plain(c.title)) && seen.add(plain(c.title))).slice(0, MOST).map(({ c }) => ({ title: c.title, service: c.service }));
 }
 
+/** Shows of the very name there are, but one a slip away is far better known, and here: that may be the one meant. */
+export function better(typed, all) {
+  const own = Math.max(0, ...all.filter(c => plain(c.title) === plain(typed)).map(c => c.fame));
+  return near(typed, all.filter(c => c.service && c.fame >= own + 0.25 && like(typed, c) > PART));
+}
+
 /** What the sources gave, as candidates. TVmaze's only answer to a few words, and unlike them, is one it knows by another name. */
-export const ofTvmaze = (typed, found) => (found || []).map(x => ({ title: x.show.name, service: SERVICES[(x.show.webChannel || x.show.network || {}).name] || '', fame: (x.show.weight || 0) / 100,
+export const ofTvmaze = (typed, found) => (found || []).map(x => ({ title: x.show.name, service: (x.show.webChannel || x.show.status !== 'Ended') && SERVICES[(x.show.webChannel || x.show.network || {}).name] || '', fame: (x.show.weight || 0) / 100,
   aka: found.length === 1 && x.score >= 0.5 && plain(typed).includes(' ') }));
 export const ofTmdb = found => (found || []).filter(r => r.media_type === 'tv' || r.media_type === 'movie').map(r => ({ title: r.name || r.title || '', service: '', fame: Math.min(1, Math.log10((r.vote_count || 0) + 1) / 3.5) }));
 /** The recent ones kept for "Shows you might like". */

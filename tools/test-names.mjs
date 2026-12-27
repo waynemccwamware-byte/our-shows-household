@@ -1,4 +1,4 @@
-import { fix, near, ofKept, ofTmdb, ofTvmaze, slips } from '../netlify/names.mjs';
+import { better, fix, near, ofKept, ofTmdb, ofTvmaze, slips } from '../netlify/names.mjs';
 let bad = 0, n = 0;
 const is = (what, got, want) => { n++; if (JSON.stringify(got) !== JSON.stringify(want)) { bad++; console.log('MISS', what, '->', JSON.stringify(got), 'not', JSON.stringify(want)); } };
 const c = (title, fame = 0.9, service = '', aka = false) => ({ title, service, fame, aka }), names = (t, all) => near(t, all).map(x => x.title);
@@ -26,5 +26,8 @@ is('from TVmaze', ofTvmaze('Two Words', [{ score: 0.54, show: { name: 'X', weigh
 is('one of several', ofTvmaze('Two Words', [{ score: 0.9, show: { name: 'X' } }, { score: 0.6, show: { name: 'Y' } }]).some(x => x.aka), false);
 is('from TMDB', ofTmdb([{ media_type: 'person', name: 'X' }, { media_type: 'movie', title: 'Y', vote_count: 9999 }]), [{ title: 'Y', service: '', fame: 1 }]);
 is('nothing kept', ofKept(null), []);
+is('two of the name, hardly known', better('The Pit', [c('The Pit', 0.6), c('The Pitt', 1, 'HBO'), c('The Pit Stop', 1, 'Hulu')]).map(x => x.title), ['The Pitt']);
+is('two of the name, well known', better('Emma', [c('Emma', 0.95), c('Emmy', 1, 'HBO')]), []);
+is('long over', ofTvmaze('X', [{ score: 1, show: { name: 'X', status: 'Ended', network: { name: 'NBC' } } }])[0].service, '');
 console.log(n, 'cases', bad, 'misses');
 process.exitCode = bad ? 1 : 0;
