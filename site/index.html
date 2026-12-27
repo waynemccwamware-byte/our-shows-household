@@ -88,7 +88,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon</h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.5</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.5.1</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -478,7 +478,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   });
   addEventListener('pointerdown', () => { arrows = false; usedAt = Date.now(); });
   /** Back on the remote: true when something was open here and is closed now. */
-  window.tvBack = () => { if (!$('write').hidden || !$('about').hidden || !$('maybe').hidden) { shut(); return true; }
+  window.tvBack = () => { if (open() && $('door').hidden) { shut(); return true; }
     if (TV && scrollY > 0) { focus($("add")); scrollTo(0, 0); return true; }   // up to the top first
     return false; };
 

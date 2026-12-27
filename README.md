@@ -28,6 +28,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
+- v1.5.1 (26-Dec-2026): Back and Escape close Confirm dates too
 - v1.5 (26-Dec-2026): a confirmed date is green, by Confirm dates or by "Date is confirmed" on the show
 - v1.4 (26-Dec-2026): Confirm dates button, checked against TVmaze; moved dates are saved only by Update
 - v1.3 (26-Dec-2026): a show entered with no date goes to Watch now; TBA, `?`, "Spring?" and the like go to Waiting for news
