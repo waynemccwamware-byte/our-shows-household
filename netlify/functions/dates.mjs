@@ -1,6 +1,7 @@
 import { answer, house, known, store } from '../house.mjs';
 import { judge, match } from '../dates.mjs';
 import { find, reader } from '../find.mjs';
+import { where } from '../where.mjs';
 
 /**
  * GET /api/dates/:id: whether TVmaze (as in might.mjs) has the same date for one show on the list. It changes nothing: the page asks for
@@ -20,11 +21,12 @@ export default async (req, context) => {
   const w = await store().get('show/' + id, { type: 'json' });
   if (!w) return answer({ why: 'gone' }, 404);
   const today = new Date(Date.now() - 8 * 3600e3).toISOString().slice(0, 10);   // the coast's day
-  const seek = w.link ? '' : find(w, reader());   // its own page, for Watch
+  const seek = w.link || !w.service ? '' : find(w, reader());   // its own page, for Watch
+  const at = w.service ? null : where(w.title);   // and its service, where the list has none
   try {
     const hit = match(w, await ask('search/shows?q=' + encodeURIComponent(w.title)));
-    const said = hit ? judge(w, await ask('shows/' + hit.show.id + '?embed[]=nextepisode&embed[]=seasons'), hit.sure, today) : { is: 'unknown' }, page = await seek;
-    return answer({ ...said, ...(page && { link: page }) });
+    const said = hit ? judge(w, await ask('shows/' + hit.show.id + '?embed[]=nextepisode&embed[]=seasons'), hit.sure, today) : { is: 'unknown' }, page = await seek, on = (await at || {}).service;
+    return answer({ ...said, ...(page && { link: page }), ...(on && { service: on }) });
   } catch (e) {
     return answer({ why: e.busy ? 'busy' : 'down' }, 503);
   }
