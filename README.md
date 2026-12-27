@@ -7,7 +7,7 @@ Netlify deploys this repo from `main`. **A push to `main` is the deploy.** Small
 branch preview first, then public on Wayne's OK.
 
 - `site/`: what is public. `index.html` is the page; `parse.js` reads a typed or spoken line into a show and formats dates.
-- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `dates` (Confirm dates, from TVmaze), `page` (a show's own page at its service), `taste` (what a service's own record says of the household).
+- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `taste` keeps what a record says, `dates` (Confirm dates, from TVmaze), `page` (a show's own page at its service), `taste` (what a service's own record says of the household).
 - `netlify/house.mjs`, `pick.mjs`, `dates.mjs`, `first.mjs`: shared code for the functions. `first.mjs` is only the starting list, used once.
 - `tools/test-parse.mjs`: run `node tools/test-parse.mjs` before any push that touches `parse.js`.
 - `tools/test-dates.mjs`, `tools/test-find.mjs`: the same for `netlify/dates.mjs` and `netlify/find.mjs`. `tools/test-taste.mjs`: for `netlify/pick.mjs` and `netlify/taste.mjs`.
@@ -37,7 +37,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
-- v1.8 (26-Dec-2026): Shows you might like also goes by what the household watched and liked on Netflix, and leaves out what was watched there. They now come from the last six months, not two
+- v1.8 (26-Dec-2026): Shows you might like has movies too (from TMDB), up to 15, from the last six months; goes by what the household watched and liked on Netflix; fills up again on coming back in
 - v1.7 (26-Dec-2026): a show added without a link finds its own page at its service, so Watch goes to it; Confirm dates does the same for the rest
 - v1.6 (26-Dec-2026): a Watch button on shows in Watch now and Waiting for news, to the show's own page at its service
 - v1.5.1 (26-Dec-2026): Back and Escape close Confirm dates too

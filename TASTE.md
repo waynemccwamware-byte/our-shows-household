@@ -43,5 +43,6 @@ and My List parts, not billing, devices or addresses. The app gets titles, kinds
 
 - Netflix read, the rules applied, the readable list made on the MacBook (Documents, Our Shows).
 - The app's part is on the branch `netflix-taste`, tested, **not live**. The scripts that read the file are in its `tools/taste/`.
-- Open: suggestions hardly change yet, because the pool was two months of premieres (now six) and they are matched by TVmaze's broad kinds; and whether a new season of a show they liked should be suggested.
-- Movies aren't suggested yet: TVmaze has none. TMDB (themoviedb.org) can list recent movies by service, date, kind and rating, but needs a free key that Wayne signs up for; its terms are still to be read.
+- Movies come from TMDB (`netlify/movies.mjs`). Wayne has the key, set at Netlify as `TMDB_KEY`; not tried yet. TMDB wants its logo and notice shown, no use in an AI app, and nothing kept past 6 months.
+- A new season of a series they liked is suggested, if it is past the last season they saw.
+- Next: a private test copy (a pull request makes one), Wayne enters the passcode there, send it `taste/netflix`, show Wayne the real 15, then live on a yes.
