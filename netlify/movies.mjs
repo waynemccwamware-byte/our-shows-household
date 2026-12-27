@@ -5,7 +5,7 @@ import { plain } from './pick.mjs';
  * site's own setting TMDB_KEY at Netlify, never here. Without one there are no movies, and the series carry on.
  */
 /** The services as TMDB names them, and as the list does. Only what comes with the service: nothing to rent or buy. */
-const AT = { 'Netflix': 'Netflix', 'Netflix Standard with Ads': 'Netflix', 'Amazon Prime Video': 'Prime', 'Amazon Prime Video with Ads': 'Prime', 'Hulu': 'Hulu', 'Disney Plus': 'Disney+',
+export const AT = { 'Netflix': 'Netflix', 'Netflix Standard with Ads': 'Netflix', 'Amazon Prime Video': 'Prime', 'Amazon Prime Video with Ads': 'Prime', 'Hulu': 'Hulu', 'Disney Plus': 'Disney+',
   'Apple TV': 'Apple', 'Apple TV+': 'Apple', 'Apple TV Plus': 'Apple', 'HBO Max': 'HBO', 'Max': 'HBO', 'PBS': 'PBS', 'PBS Masterpiece Amazon Channel': '', 'Tubi TV': 'Tubi', 'Tubi': 'Tubi' };
 const KIND = { 28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime', 99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History', 27: 'Horror',
   10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Science-Fiction', 53: 'Thriller', 10752: 'War', 37: 'Western' };
