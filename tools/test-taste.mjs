@@ -17,6 +17,7 @@ is('turned down stays so', names({ ...love, watched: [] }, [], [2]), ['Clues']);
 is('a dislike lets nothing in', names(clean({ likes: [{ title: 'G', weight: -1, genres: ['Horror'] }], watched: [] })).includes('Ghosts'), false);
 is('nor a like there', names(clean({ likes: [{ title: 'G', weight: 1, genres: ['Drama', 'Horror'] }], watched: [] })).includes('Ghosts'), false);
 is('alone, with an empty list', pick(fresh, [], {}, [], [], love).map(s => s.title), ['Hearts']);
+is('nothing known of them', pick(fresh, [], {}, []), []);
 is('cleaned', clean({ likes: [{ title: ' X ', weight: 9, genres: ['Drama', 3] }, { title: '', weight: 1, genres: ['Drama'] }, { title: 'Y', weight: 'z', genres: ['Drama'] }], watched: ['The X', 'X', null], when: '2026' }),
   { likes: [{ title: 'X', weight: 2, genres: ['Drama', '3'] }], watched: ['x'], upto: {} });
 for (const o of [null, {}, { likes: [], watched: [] }, { likes: Array(801).fill({}), watched: [] }]) is('nothing kept', clean(o), null);
@@ -35,5 +36,16 @@ const raw = { id: 5, title: 'Film', release_date: '2026-11-01', original_languag
 is('a movie as kept', movie(raw, 'Netflix', t => t), { id: 'm5', movie: true, title: 'Film', service: 'Netflix', season: 1, since: '2026-11-01', genres: ['Drama', 'Romance'], rating: 6.8, known: 100, about: 'A.' });
 is('hardly anyone has rated it', movie({ ...raw, vote_count: 3 }, 'Netflix', t => t), null);
 is('no date', movie({ ...raw, release_date: '' }, 'Netflix', t => t), null);
+const many = Array.from({ length: 40 }, (_, i) => show(i + 1, 'S' + i, i % 2 ? ['Drama', 'Crime'] : ['Drama', 'Romance']));
+const downs = many.slice(0, 12).map(s => ({ id: s.id, title: s.title, service: s.service, genres: s.genres, up: false }));
+const after = pick(many, list, kinds, downs.map(d => d.id), downs);
+is('not filled up with what is not like theirs', after.length, 0);
+is('and none of those come back', after.filter(s => downs.some(d => d.id === s.id)).length, 0);
+is('never a kind that is out', pick([...many, show(90, 'Ghosts', ['Drama', 'Horror'], 9.9)], list, kinds, [], downs).some(s => s.title === 'Ghosts'), false);
+const at = (season, more) => pick([{ ...back, season, ...more }], list, kinds, []).length;
+is('season 3 of one never watched', at(3), 1);
+is('season 4 of one never watched', at(4), 0);
+is('a movie has no seasons', at(4, { movie: true }), 1);
+is('season 5 of one they like', pick([{ ...back, season: 5 }], list, kinds, [], [], clean({ likes: love.likes, watched: ['Again'], upto: { Again: 4 } })).length, 1);
 console.log(n, 'cases', bad, 'misses');
 process.exitCode = bad ? 1 : 0;

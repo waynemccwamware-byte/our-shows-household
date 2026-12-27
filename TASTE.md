@@ -48,4 +48,4 @@ and My List parts, not billing, devices or addresses. The app gets titles, kinds
 - Movies come from TMDB (`netlify/movies.mjs`). Wayne has the key, set at Netlify as `TMDB_KEY` (Production and Deploy Previews); it works. `/api/might?why` lists the movies that came. TMDB wants its logo and notice shown, no use in an AI app, and nothing kept past 6 months.
 - A new season of a series they liked is suggested, if it is past the last season they saw.
 - Next: the Prime and Apple records when they come (Wayne drops them in the chat), then a copy of the app for Sean.
-- Not done: a movie given up on after some 20 minutes doesn't count against its kind yet. Asked of Wayne: whether to leave out late seasons of series never watched.
+- Not done: a movie given up on after some 20 minutes doesn't count against its kind yet. Season 4 and up of a series never watched is left out, and only close matches are shown, up to 15, however few: he saw the list filled up with looser ones and chose the short one (Wayne, 27 Dec 2026).
