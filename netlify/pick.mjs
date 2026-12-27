@@ -1,5 +1,5 @@
 /**
- * "Shows you might like": which of the last two months' premieres are nearest the household's own list. Plain rules, no
+ * "Shows you might like": which of the last six months' premieres are nearest the household's own list. Plain rules, no
  * network, so check.js can try them. A show here is what `slim` keeps of a TVmaze episode.
  */
 /**

@@ -8,11 +8,15 @@ up or down given on suggestions, now and in future.
 
 ## What Wayne decided
 
+- **A "show" is a movie or a series**, everywhere: the list, the records and the suggestions.
 - **One household.** The two of them nearly always watch together, so every profile counts as both, with no names kept.
 - **What makes the list:** a thumbs up, or more than 90% of a movie, or more than 4 episodes of a series.
   - Different episodes add up across profiles; the same episode twice counts once. A movie finished in several sittings counts as one viewing.
   - One thumbs up from either is enough. Trailers and previews don't count. Guests' shows are struck out when Wayne says so.
 - **Two results:** a readable list for them to keep, and a data file for this app.
+- **Only shows released in the last 6 months or so.** No older ones, however good the match.
+- **Up to 15 suggestions.** The list gets shorter as they act on it, and fills up again the next time they come into the app.
+- **Outline first:** Wayne wants a clear outline of how it will work, and says yes to it, before anything is built.
 - New suggestions are shown to Wayne beside the old ones before they go live.
 
 ## How it is weighed (proposed on the Mac Mini, Wayne agreed to the idea; the numbers are ours to tune)
@@ -39,4 +43,5 @@ and My List parts, not billing, devices or addresses. The app gets titles, kinds
 
 - Netflix read, the rules applied, the readable list made on the MacBook (Documents, Our Shows).
 - The app's part is on the branch `netflix-taste`, tested, **not live**. The scripts that read the file are in its `tools/taste/`.
-- Open: suggestions hardly change yet, because only recent premieres are candidates and they are matched by TVmaze's broad kinds; and whether a new season of a show they liked should be suggested.
+- Open: suggestions hardly change yet, because the pool was two months of premieres (now six) and they are matched by TVmaze's broad kinds; and whether a new season of a show they liked should be suggested.
+- Movies aren't suggested yet: TVmaze has none. TMDB (themoviedb.org) can list recent movies by service, date, kind and rating, but needs a free key that Wayne signs up for; its terms are still to be read.

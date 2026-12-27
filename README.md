@@ -37,7 +37,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
-- v1.8 (26-Dec-2026): Shows you might like also goes by what the household watched and liked on Netflix, and leaves out what was watched there
+- v1.8 (26-Dec-2026): Shows you might like also goes by what the household watched and liked on Netflix, and leaves out what was watched there. They now come from the last six months, not two
 - v1.7 (26-Dec-2026): a show added without a link finds its own page at its service, so Watch goes to it; Confirm dates does the same for the rest
 - v1.6 (26-Dec-2026): a Watch button on shows in Watch now and Waiting for news, to the show's own page at its service
 - v1.5.1 (26-Dec-2026): Back and Escape close Confirm dates too
