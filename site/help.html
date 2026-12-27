@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How to tailor the app suggestions to your viewing “taste”</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="icon-180.png">
+<style>
+:root { --page: #f3f1ec; --card: #fff; --line: #e2ddd2; --t1: #1b1d21; --t2: #5f6268; --amber: #8a5a00; }
+@media (prefers-color-scheme: dark) { :root { --page: #0b0c0f; --card: #14171c; --line: #262b33; --t1: #f4f4f5; --t2: #a4a8b0; --amber: #ebaf34; } }
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--page); color: var(--t1); font: 400 17px/1.45 -apple-system, Roboto, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+body { max-width: 760px; margin: 0 auto; padding: 24px 20px 40px; }
+h1 { font-size: 1.55em; font-weight: 400; line-height: 1.2; margin: 14px 0 8px; } h2 { font-size: 1.1em; font-weight: 400; color: var(--amber); margin: 24px 0 6px; }
+p, li { margin-bottom: 6px; } ul, ol { padding-left: 1.3em; } a { color: var(--amber); } .q { color: var(--t2); }
+dl { background: var(--card); border-radius: 18px; padding: 4px 20px; margin-top: 10px; } dt { padding-top: 12px; } dd { margin: 0; padding-bottom: 12px; color: var(--t2); border-bottom: 1px solid var(--line); } dd:last-child { border: 0; }
+@media print { :root { --page: #fff; --t1: #000; --t2: #333; --amber: #000; } html { font-size: 11.5px; } }
+</style>
+</head>
+<body>
+<a href="./">‹ Our Shows</a>
+<h1>How to tailor the app suggestions to your viewing “taste”</h1>
+<p class="q">“Shows you might like” offers movies and series from the last six months. The more it knows of what you’ve enjoyed, the better they fit.</p>
+
+<h2>The quick way</h2>
+<p>Use the thumbs. Up means you’ve watched it and want more like it; down means fewer like it. “Not for us” only takes a show away. The shows on your own list count too. These always count for more than anything below.</p>
+
+<h2>The bigger step: your viewing records</h2>
+<p>The streaming services keep a record of what you’ve watched, and some will send you a copy. Ask on a computer; only you can, since it takes your sign-in.</p>
+<dl>
+<dt><a href="https://www.netflix.com/account/getmyinfo" rel="noopener">Netflix: Get my info</a></dt>
+<dd>Submit the request, then confirm it in the email they send, or nothing happens. It has everything: each viewing, how long, and your thumbs. Skip the quick download on the Viewing activity page, which has only titles and dates.</dd>
+<dt><a href="https://www.amazon.com/hz/privacy-central/data-requests/preview.html" rel="noopener">Prime Video: Request your data</a></dt>
+<dd>Choose Prime Video, submit, and confirm in Amazon’s email.</dd>
+<dt><a href="https://privacy.apple.com" rel="noopener">Apple TV: Data and Privacy</a></dt>
+<dd>“Request a copy of your data”, then only Apple Media Services. A Netflix show watched through the Apple TV app is in Netflix’s record, not Apple’s.</dd>
+<dt><a href="https://help.hbomax.com/us/Answer/Detail/000002542" rel="noopener">HBO Max: Individual Rights Request</a></dt>
+<dd>Choose Access. We haven’t seen what they send.</dd>
+<dt><a href="https://www.pbs.org" rel="noopener">PBS: Viewing History</a></dt>
+<dd>In the menu under your name. You can look, but we found no download.</dd>
+</dl>
+
+<h2>When a file comes</h2>
+<ol>
+<li>It can take from a day to a few weeks. Download it soon, because the links run out: Apple’s after 14 days.</li>
+<li>Pick out the viewing and ratings files. For Netflix they are ViewingActivity.csv and Ratings.csv, in CONTENT_INTERACTION. Leave the rest: it has billing, devices and addresses.</li>
+<li>The app can’t read these files by itself. Give them to Claude on your computer, with the app’s project, and say “read TASTE.md and add these to our taste”.</li>
+</ol>
+
+<h2>What counts</h2>
+<ul>
+<li>A thumbs up, more than 90% of a movie, or more than 4 different episodes of a series. A thumbs up counts most, and recent years more than old ones.</li>
+<li>A thumbs down, or a series dropped after an episode or two, counts against that kind of show.</li>
+<li>Everyone in the household counts as one. Tell Claude if a guest’s shows should come out.</li>
+<li>What you’ve seen isn’t offered again, except a new season of a series you liked.</li>
+</ul>
+
+<h2>Your privacy</h2>
+<p>The files stay on your computer. Only titles, kinds of show, how much each counts and the last season you saw go into the app, behind your passcode.</p>
+</body>
+</html>

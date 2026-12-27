@@ -13,6 +13,8 @@ up or down given on suggestions, now and in future.
 - **What makes the list:** a thumbs up, or more than 90% of a movie, or more than 4 episodes of a series.
   - Different episodes add up across profiles; the same episode twice counts once. A movie finished in several sittings counts as one viewing.
   - One thumbs up from either is enough. Trailers and previews don't count. Guests' shows are struck out when Wayne says so.
+- **Sean is a separate household** (Wayne, 27 Dec 2026): his viewing never goes into this list. He gets a copy of his own: a second site from this same repo, with its own list, passcode, services, taste and TMDB key. Not made yet; it comes after this one is live. No need to ask him: he has been following the app. He finds the help page (`site/help.html`) from the foot of the app, even with an empty list.
+- **Loading a record:** each household's own Claude does it from the files, as here. No upload button.
 - **Two results:** a readable list for them to keep, and a data file for this app.
 - **Only shows released in the last 6 months or so.** No older ones, however good the match.
 - **Up to 15 suggestions.** The list gets shorter as they act on it, and fills up again the next time they come into the app.
@@ -39,9 +41,11 @@ and My List parts, not billing, devices or addresses. The app gets titles, kinds
   Whether thumbs are in either is not confirmed. Look at the columns first, then apply the same rules, and store as `taste/prime` or `taste/apple`.
 - **HBO Max:** unknown. **PBS:** a Viewing History page, no download found.
 
-## Where it stands (26 Dec 2026)
+## Where it stands (27 Dec 2026)
 
 - Netflix read, the rules applied, the readable list made on the MacBook (Documents, Our Shows).
-- The app's part is on the branch `netflix-taste`, tested, **not live**. The scripts that read the file are in its `tools/taste/`.
-- Open: suggestions hardly change yet, because the pool was two months of premieres (now six) and they are matched by TVmaze's broad kinds; and whether a new season of a show they liked should be suggested.
-- Movies aren't suggested yet: TVmaze has none. TMDB (themoviedb.org) can list recent movies by service, date, kind and rating, but needs a free key that Wayne signs up for; its terms are still to be read.
+- Live since v1.8, with movies. The scripts that read the file are in `tools/taste/`; the Netflix taste is stored as `taste/netflix`.
+- Movies come from TMDB (`netlify/movies.mjs`). Wayne has the key, set at Netlify as `TMDB_KEY` (Production and Deploy Previews); it works. `/api/might?why` lists the movies that came. TMDB wants its logo and notice shown, no use in an AI app, and nothing kept past 6 months.
+- A new season of a series they liked is suggested, if it is past the last season they saw.
+- Next: the Prime and Apple records when they come (Wayne drops them in the chat), then a copy of the app for Sean.
+- Not done: a movie given up on after some 20 minutes doesn't count against its kind yet. Asked of Wayne: whether to leave out late seasons of series never watched.

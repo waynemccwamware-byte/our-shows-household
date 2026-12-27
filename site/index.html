@@ -65,6 +65,7 @@ section { background: var(--card); border-radius: var(--round); padding-bottom: 
 .seen svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; } .down svg { transform: rotate(180deg); }
 .pick { display: flex; align-items: center; padding-right: 8px; } .pick .row { flex: 1; min-width: 0; padding-right: 6px; } .pick .s { white-space: normal; margin-left: 10px; }
 .pick .thumb { flex: none; width: 42px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: var(--t2); } .thumb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.tune { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; } .tune a { color: var(--amber); font-size: .85em; } .tv .tune a, .tv .help { display: none; } .help a { color: inherit; }
 footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 .from { font-size: .8em; } .from a { color: inherit; } .tv .from a { text-decoration: none; }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -84,11 +85,11 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   <div class="side">
     <section id="now"><h2>Watch now</h2><div></div></section>
     <section id="waiting"><h2>Waiting for news</h2><div></div></section>
-    <section id="might" hidden><h2>Shows you might like</h2><div></div></section>
+    <section id="might" hidden><h2 class="tune">Shows you might like<a id="tune" href="help.html">Make these fit your taste</a></h2><div></div></section>
   </div>
   <section id="soon"><h2>Coming soon</h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.7</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.8<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -116,7 +117,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   <h3 id="maybeHead"></h3><p id="maybeSay"></p><p id="maybeAbout"></p>
   <div class="acts"><button class="go" id="want">Add to our list</button><button id="no">Not for us</button><button class="shut">Close</button></div>
   <div class="acts seen"><span>Watched it?</span><button id="up" aria-label="Thumbs up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V10l4.5-8c1.4.2 2.3 1.3 2 2.8L12.8 9H19a2 2 0 0 1 2 2.4l-1.5 8A2 2 0 0 1 17.5 21zM3 10h4v11H3z"/></svg></button><button id="down" class="down" aria-label="Thumbs down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V10l4.5-8c1.4.2 2.3 1.3 2 2.8L12.8 9H19a2 2 0 0 1 2 2.4l-1.5 8A2 2 0 0 1 17.5 21zM3 10h4v11H3z"/></svg></button></div>
-  <p class="from">From <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a></p>
+  <p class="from">Series from <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a>, movies from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a></p>
 </div></div>
 <div id="say" role="status" hidden><span></span><button hidden>Undo</button></div>
 
@@ -135,9 +136,9 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     ['The Land', 'Hulu', '2027-02-15'], ['Presumed Innocent', 'Apple', '2027-02-19'], ['The Morning Show', 'Apple', '2027-03-31'], ['Heated Rivalry', '', '', 'Spring?']]
     .map((a, i) => ({ id: 'demo' + i, title: a[0], service: a[1], when: a[2], note: a[3] || '', out: !!a[4] }));
 
-  let demoMight = [['Miss Scarlet', 'PBS', 7, '2026-11-29', 'Drama, Crime, Mystery', 'A headstrong young woman in Victorian London takes over her father’s detective agency.'], ['Bad Monkey', 'Apple', 2, '2026-12-02', 'Drama, Comedy, Crime', 'A one-time detective is demoted to restaurant inspector in Southern Florida.'],
+  let demoMight = [['The Quiet Harbor', 'Netflix', 1, '2026-11-06', 'Drama, Romance', 'A made-up movie, to show how one looks.', true], ['Miss Scarlet', 'PBS', 7, '2026-11-29', 'Drama, Crime, Mystery', 'A headstrong young woman in Victorian London takes over her father’s detective agency.'], ['Bad Monkey', 'Apple', 2, '2026-12-02', 'Drama, Comedy, Crime', 'A one-time detective is demoted to restaurant inspector in Southern Florida.'],
     ['Only Murders in the Building', 'Hulu', 6, '2026-12-08', 'Comedy, Crime, Mystery', ''], ['The Gilded Age', 'HBO', 4, '2026-11-01', 'Drama, History', ''], ['The Murder of JonBenét Ramsey', 'Netflix', 1, '2026-12-10', 'Drama, Crime', '']]
-    .map((a, i) => ({ id: i + 1, title: a[0], service: a[1], season: a[2], since: a[3], genres: a[4].split(', '), about: a[5] }));
+    .map((a, i) => ({ id: i + 1, title: a[0], service: a[1], season: a[2], since: a[3], genres: a[4].split(', '), about: a[5], movie: a[6] }));
   let demoNo = [];
 
   async function call(method, path, body) {
@@ -179,7 +180,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     }
   }
   // ---- shows you might like: the site looks them up, a part at a time when it has been a while -------------------------
-  let might = [], fetched = 0, mightAt = 0, mightSoon, asking = false;
+  let might = [], fetched = 0, mightAt = 0, mightSoon, asking = false, acted = false;   // acted: one was taken off, so the list only gets shorter until they come in again
   async function look(tries = 0) {
     if (asking) return;
     asking = true;
@@ -187,8 +188,8 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     try {
       const o = await call('GET', 'might'), was = JSON.stringify(might);
       fetched = o.at || 0; asOf();
-      if (JSON.stringify(o.picks) !== was) { might = o.picks; if (!document.querySelector('main').hidden && !open()) draw(); }
-      if (o.more && tries < 12) mightSoon = setTimeout(() => look(tries + 1), 11e3);
+      if (!acted && JSON.stringify(o.picks) !== was) { might = o.picks; if (!document.querySelector('main').hidden && !open()) draw(); }
+      if (o.more && tries < 26) mightSoon = setTimeout(() => look(tries + 1), 11e3);
     } catch (e) { /* the list is what matters: these can wait for the next look */ } finally { asking = false; }
   }
   /** The note at the foot: when the suggestions were last looked up. */
@@ -196,28 +197,31 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     $('asOf').hidden = !fetched || document.querySelector('main').hidden;
     if (fetched) $('asOf').textContent = '“Shows you might like” last updated ' + Shows.short(Shows.iso(new Date(fetched))) + ', ' + new Date(fetched).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
   }
-  /** Off the suggestions for good, or back among them; the next in line comes up. */
+  /** Off the suggestions for good, or back among them. The list is filled up again the next time they come in. */
   async function turn(p, down, up) {
-    might = might.filter(x => x.id !== p.id).concat(down ? [] : [p]);
+    const at = might.findIndex(x => x.id === p.id), was = at < 0 ? p.was ?? might.length : at;
+    might = might.filter(x => x.id !== p.id); acted = true;
+    if (down) p.was = was; else might.splice(was, 0, p);
     draw();
-    try { await (up === undefined ? call(down ? 'DELETE' : 'PUT', 'might/' + p.id) : call('POST', 'might/' + p.id, { up })); look(); return true; } catch (e) { say('Not saved. Check the connection.'); look(); return false; }
+    try { await (up === undefined ? call(down ? 'DELETE' : 'PUT', 'might/' + p.id) : call('POST', 'might/' + p.id, { up })); return true; } catch (e) { say('Not saved. Check the connection.'); acted = false; look(); return false; }
   }
+  const kind = p => (p.movie ? 'Movie' : p.season > 1 ? 'Season ' + p.season : 'New series');
   function maybe(p) {
     cameFrom = document.activeElement; picked = p;
     $('maybeHead').textContent = p.title;
-    $('maybeSay').textContent = [p.service, p.season > 1 ? 'Season ' + p.season : 'New series', Shows.short(p.since), p.genres.join(', ')].filter(Boolean).join(' · ');
+    $('maybeSay').textContent = [p.service, kind(p), Shows.short(p.since), p.genres.join(', ')].filter(Boolean).join(' · ');
     $('maybeAbout').textContent = p.about; $('maybeAbout').hidden = !p.about;
     $('maybe').hidden = false; $('want').focus();
   }
   $('want').onclick = async () => {
     const p = picked, w = { id: crypto.randomUUID(), title: p.title, service: p.service, when: '', note: '', out: true };
     shut();
-    might = might.filter(x => x.id !== p.id);
+    p.was = might.indexOf(p); might = might.filter(x => x.id !== p.id); acted = true;
     await change(w, false, p.title + ' added', async () => { await change(w, true); turn(p, false); });
-    if (list.some(x => x.id === w.id)) turn(p, true); else look();   // once watched and removed, it isn't offered again
+    if (list.some(x => x.id === w.id)) turn(p, true); else { acted = false; look(); }   // once watched and removed, it isn't offered again
   };
   const off = async (words, up) => { const p = picked; shut(); if (await turn(p, true, up)) say(p.title + words, () => turn(p, false)); if (TV && !open()) focus(document.querySelector('#might .row') || $('add')); };
-  /** From its row: the ring stays where it was, on the same thumb of the show that comes up into its place. */
+  /** From its row: the ring stays where it was, on the same thumb of the show that moves up into its place. */
   async function thumb(p, up) {
     const at = might.findIndex(x => x.id === p.id), saved = turn(p, true, up), rows = document.querySelectorAll('#might .pick');
     if (TV || arrows) focus(rows.length ? rows[Math.min(at, rows.length - 1)].querySelector(up ? '.thumb:not(.down)' : '.thumb.down') : $('add'));
@@ -286,7 +290,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     $('might').lastElementChild.replaceChildren(...might.map(p => {
       const line = document.createElement('div'), b = document.createElement('button'), t = el('t', p.title);
       line.className = 'pick'; b.className = 'row'; b.dataset.id = 'might' + p.id;
-      t.append(' ', el('s', p.service)); b.append(t);
+      t.append(' ', el('s', (p.service + ' · ' + kind(p)).replaceAll(' ', '\u00a0'))); b.append(t);
       b.onclick = () => maybe(p);
       line.append(b, ...[true, false].map(up => {
         const h = document.createElement('button');
@@ -322,7 +326,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     if (!$('door').hidden) return;
     checking++;
     $('write').hidden = $('about').hidden = $('maybe').hidden = $('check').hidden = true;
-    doorNew = isNew; list = []; might = []; mightAt = fetched = 0; asOf();
+    doorNew = isNew; list = []; might = []; mightAt = fetched = 0; acted = false; asOf();
     document.querySelector('main').hidden = document.querySelector('header').hidden = true;
     $('doorSay').textContent = isNew ? 'Choose a passcode for the household, six characters or more. Each TV, computer and phone asks for it once.' : 'The household passcode, once on this device.';
     $('code').value = ''; $('code').autocomplete = isNew ? 'new-password' : 'current-password'; $('door').hidden = false; $('code').focus();
@@ -522,8 +526,10 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     if (today() !== shown) { shown = today(); draw(); }   // midnight: a show moves to Watch now
     if (Date.now() - usedAt < 3600e3) load();             // a page left open all day stops asking
   }, 60e3);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { usedAt = Date.now(); if (!open()) load(); } });
-  addEventListener('focus', () => { if (!open() && Date.now() - usedAt > 30e3) load(); usedAt = Date.now(); });
+  /** They came in again: the list as it is now, and the suggestions filled up if any were taken off. */
+  function again() { if (acted) { acted = false; mightAt = 0; } load(); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { usedAt = Date.now(); if (!open()) again(); } });
+  addEventListener('focus', () => { if (!open() && Date.now() - usedAt > 30e3) again(); usedAt = Date.now(); });
   load();
 })();
 </script>

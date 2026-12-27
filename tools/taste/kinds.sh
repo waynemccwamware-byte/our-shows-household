@@ -1,0 +1,1 @@
+cd WORKDIR/work; mkdir -p kk; i=0; while IFS= read -r t; do i=$((i+1)); q=$(printf %s "$t" | perl -pe 's/([^A-Za-z0-9])/sprintf("%%%02X",ord $1)/ge'); for n in 1 2 3; do c=$(curl -s -m 12 -o kk/$i.json -w '%{http_code}' "https://api.tvmaze.com/search/shows?q=$q"); [ "$c" = 200 ] && break; sleep 5; done; [ "$c" = 200 ] || echo "miss $i"; sleep 0.7; done < want.txt; echo done
