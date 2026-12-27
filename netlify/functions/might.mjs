@@ -76,7 +76,9 @@ export default async (req, context) => {
   const no = turned.blobs.map(b => b.key.slice(NO.length)).map(x => (x[0] === 'm' ? x : Number(x)));
   const picks = pick(dates.flatMap(d => (days[d] ? days[d].shows : [])).concat((movies && movies.shows.filter(m => m.since >= day(DAYS - 1))) || []), list, kinds, no, seen, taste).map(({ score, known, ...p }) => p);
   const at = Math.max(0, ...Object.values(days).map(d => d.at));   // when TVmaze last answered
-  return answer({ picks, at, more: !failed && titles.length + some.length < strange.length + due.length });
+  // ?why: whether the movies came, for when they don't show
+  const why = new URL(req.url).searchParams.has('why') ? { key: !!process.env.TMDB_KEY, movies: movies ? movies.shows.map(m => [m.title, m.service, m.since, m.rating, m.genres.join('/')].join(' | ')) : null } : undefined;
+  return answer({ picks, at, why, more: !failed && titles.length + some.length < strange.length + due.length });
 };
 
 export const config = { path: ['/api/might', '/api/might/:id'], method: ['GET', 'POST', 'PUT', 'DELETE'] };
