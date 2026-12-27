@@ -7,10 +7,10 @@ Netlify deploys this repo from `main`. **A push to `main` is the deploy.** Small
 branch preview first, then public on Wayne's OK.
 
 - `site/`: what is public. `index.html` is the page; `parse.js` reads a typed or spoken line into a show and formats dates.
-- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `dates` (Confirm dates, from TVmaze), `page` (a show's own page at its service).
+- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `dates` (Confirm dates, from TVmaze), `page` (a show's own page at its service), `taste` (what a service's own record says of the household).
 - `netlify/house.mjs`, `pick.mjs`, `dates.mjs`, `first.mjs`: shared code for the functions. `first.mjs` is only the starting list, used once.
 - `tools/test-parse.mjs`: run `node tools/test-parse.mjs` before any push that touches `parse.js`.
-- `tools/test-dates.mjs`, `tools/test-find.mjs`: the same for `netlify/dates.mjs` and `netlify/find.mjs`.
+- `tools/test-dates.mjs`, `tools/test-find.mjs`: the same for `netlify/dates.mjs` and `netlify/find.mjs`. `tools/test-taste.mjs`: for `netlify/pick.mjs` and `netlify/taste.mjs`.
 - `package.json`: `@netlify/blobs`, which Netlify installs when it builds.
 
 ## Rules
@@ -31,8 +31,12 @@ branch preview first, then public on Wayne's OK.
 - A household app: it follows the GeezerGeek apps' way of working (repo, deploys, previews, version), but it is not on
   the Control Panel, Open Counts, the shared footer or the app-to-app navigation.
 
+- `taste/netflix` in the store is made on the Mac from the file Netflix sends: titles, kinds and a weight, no dates or times. **Never put it, or the file, in this repo.**
+  Shows on the list and thumbs given here count for more (`TASTE` in `pick.mjs`). `prime` and `apple` can be added the same way (`netlify/taste.mjs`).
+
 ## Versions
 
+- v1.8 (26-Dec-2026): Shows you might like also goes by what the household watched and liked on Netflix, and leaves out what was watched there
 - v1.7 (26-Dec-2026): a show added without a link finds its own page at its service, so Watch goes to it; Confirm dates does the same for the rest
 - v1.6 (26-Dec-2026): a Watch button on shows in Watch now and Waiting for news, to the show's own page at its service
 - v1.5.1 (26-Dec-2026): Back and Escape close Confirm dates too

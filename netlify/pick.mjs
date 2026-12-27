@@ -11,7 +11,7 @@ export const SERVICES = { 'PBS': 'PBS', 'PBS Passport': 'PBS', 'PBS Masterpiece'
   'NBC': 'NBC', 'CBS': 'CBS', 'ABC': 'ABC', 'FOX': 'Fox', 'AMC': 'AMC' };
 /** Kinds nothing on the list is like. One that comes onto the list is let in. */
 const NOT = ['Fantasy', 'Supernatural', 'Science-Fiction', 'Horror', 'Children', 'Anime', 'War', 'Western', 'Adult'];
-const LEAST = 6.5, KNOWN = 90, MOST = 6, EACH = 2, DOWN = 1;
+const LEAST = 6.5, KNOWN = 90, MOST = 6, EACH = 2, DOWN = 1, TASTE = 0.6;
 
 export const plain = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^the /, '');
 
@@ -33,21 +33,29 @@ function short(t) {
 }
 
 /** {@code fresh}: slim ones. {@code list}: the household's shows. {@code kinds}: genres by plain(title). {@code no}: ids turned down.
- * {@code seen}: those they have watched, {id, title, service, genres, up}: a thumb up counts as a show on the list, one down against its kinds. */
-export function pick(fresh, list, kinds, no, seen = []) {
-  const like = {}, on = {}, have = new Set(list.concat(seen).map(w => plain(w.title))), ups = seen.filter(s => s.up);
+ * {@code seen}: those they have watched, {id, title, service, genres, up}: a thumb up counts as a show on the list, one down against its kinds.
+ * {@code taste}: what a service's own record says (taste.mjs), or null: its shows count for their kinds, all together as much as TASTE of what
+ * the list and the thumbs say, and what was watched there isn't suggested. */
+export function pick(fresh, list, kinds, no, seen = [], taste = null) {
+  const like = {}, on = {}, have = new Set(list.concat(seen).map(w => plain(w.title)).concat(taste ? taste.watched : [])), ups = seen.filter(s => s.up);
   const told = list.map(w => kinds[plain(w.title)]).concat(ups.map(s => s.genres)).filter(k => k && k.length);
-  for (const k of told) for (const g of k) like[g] = (like[g] || 0) + 1 / told.length;
+  const share = taste && taste.likes.length ? (told.length ? TASTE / (1 + TASTE) : 1) : 0;
+  for (const k of told) for (const g of k) like[g] = (like[g] || 0) + (1 - share) / told.length;
   for (const s of seen) if (!s.up) for (const g of s.genres) like[g] = (like[g] || 0) - DOWN / Math.max(1, told.length);
+  const own = { ...like };   // only the list and the thumbs given here let in a kind that is in NOT
+  if (share) {
+    const all = taste.likes.reduce((n, l) => n + Math.abs(l.weight), 0);
+    for (const l of taste.likes) for (const g of l.genres) like[g] = (like[g] || 0) + share * l.weight / all;
+  }
   const all = list.concat(ups);
   for (const w of all) if (w.service) on[w.service] = (on[w.service] || 0) + 1 / all.length;
   const best = new Map();
   for (const s of fresh) {
     if (have.has(plain(s.title)) || no.includes(s.id) || s.rating < LEAST || s.known < KNOWN || !s.genres.length) continue;
-    if (s.genres.some(g => NOT.includes(g) && !(like[g] > 0))) continue;
-    const taste = s.genres.reduce((n, g) => n + (like[g] || -0.15), 0);   // a kind they have none of counts against it
-    if (taste <= 0.2) continue;
-    const score = s.rating + 1.6 * Math.min(1.5, taste) + Math.min(0.8, 3 * (on[s.service] || 0)) - 0.08 * Math.min(8, s.season - 1);
+    if (s.genres.some(g => NOT.includes(g) && !(own[g] > 0))) continue;
+    const fit = s.genres.reduce((n, g) => n + (like[g] || -0.15), 0);   // a kind they have none of counts against it
+    if (fit <= 0.2) continue;
+    const score = s.rating + 1.6 * Math.min(1.5, fit) + Math.min(0.8, 3 * (on[s.service] || 0)) - 0.08 * Math.min(8, s.season - 1);
     const was = best.get(s.id);
     if (!was || was.since < s.since) best.set(s.id, { ...s, score });
   }

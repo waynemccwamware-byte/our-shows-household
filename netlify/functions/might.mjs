@@ -1,5 +1,6 @@
 import { answer, house, known, store } from '../house.mjs';
 import { pick, plain, slim } from '../pick.mjs';
+import { FROM, together } from '../taste.mjs';
 
 /**
  * GET /api/might: up to six shows from the last two months that are like the household's own (pick.mjs). DELETE /api/might/:id
@@ -37,6 +38,7 @@ export default async (req, context) => {
   const [kept, listed, turned, thumbs] = await Promise.all([s.get(KEPT, { type: 'json' }), s.list({ prefix: 'show/' }), s.list({ prefix: NO }), s.list({ prefix: SEEN })]);
   const seen = (await Promise.all(thumbs.blobs.map(b => s.get(b.key, { type: 'json' })))).filter(Boolean);
   const list = (await Promise.all(listed.blobs.map(b => s.get(b.key, { type: 'json' })))).filter(Boolean);
+  const taste = together(await Promise.all(FROM.map(f => s.get('taste/' + f, { type: 'json' }))));
   const now = Date.now(), days = (kept && kept.rules === RULES && kept.days) || {}, kinds = (kept && kept.kinds) || {};
   const dates = Array.from({ length: DAYS }, (_, i) => new Date(now - 8 * 3600e3 - i * 864e5).toISOString().slice(0, 10));   // the coast's day
   const due = dates.filter((d, i) => !days[d] || (i < 3 && now - days[d].at > AGAIN));   // the last few are still being filled in
@@ -59,7 +61,7 @@ export default async (req, context) => {
     await s.setJSON(KEPT, { rules: RULES, days, kinds });
   }
   const no = turned.blobs.map(b => Number(b.key.slice(NO.length)));
-  const picks = pick(dates.flatMap(d => (days[d] ? days[d].shows : [])), list, kinds, no, seen).map(({ score, known, ...p }) => p);
+  const picks = pick(dates.flatMap(d => (days[d] ? days[d].shows : [])), list, kinds, no, seen, taste).map(({ score, known, ...p }) => p);
   const at = Math.max(0, ...Object.values(days).map(d => d.at));   // when TVmaze last answered
   return answer({ picks, at, more: !failed && titles.length + some.length < strange.length + due.length });
 };
