@@ -2,6 +2,7 @@ import { plain, SERVICES } from './pick.mjs';
 import { match } from './dates.mjs';
 import { ask, AT } from './movies.mjs';
 import { pbs, pbsPage, reader } from './find.mjs';
+import { fix, near, ofKept, ofTmdb, ofTvmaze } from './names.mjs';
 
 /**
  * Which service has a show, when the list doesn't say. PBS's own page of that name comes first (TMDB hardly knows PBS); then a show
@@ -61,8 +62,9 @@ async function maze(title) {
   return r.json();
 }
 async function tmdb(title, today) {
-  const same = named(title, (await ask('search/multi', { query: title, include_adult: false })).results, today).slice(0, 4);
-  return agree(await Promise.all(same.map(async r => on(((await ask(r.media_type + '/' + r.id + '/watch/providers')).results || {}).US))));
+  const results = (await ask('search/multi', { query: title, include_adult: false })).results || [], same = named(title, results, today).slice(0, 4);
+  const said = agree(await Promise.all(same.map(async r => on(((await ask(r.media_type + '/' + r.id + '/watch/providers')).results || {}).US))));
+  return { said, results };
 }
 
 /** Every service here that TVmaze has a show of that name on, old or new. */
@@ -71,10 +73,29 @@ export const channels = (title, found) => (found || []).map(x => x.show).filter(
 /** Whether the list's service is wrong: one we can tell of, and not among those the show is on. Without one, any found will do. */
 export const wrong = (listed, o) => !!o.service && (!listed || (ORDER.includes(listed) || Object.values(SERVICES).includes(listed)) && !o.all.includes(listed));
 
-/** {service, all}: the one to go to, and all it is on. Or {why: 'rent' | 'two' | 'none' | 'down'}. {@code search}: TVmaze's answer for the title, if it was asked already. */
-export async function where(title, search = maze(title)) {
+/**
+ * {service, all}: the one to go to, and all it is on. Or {why: 'rent' | 'two' | 'none' | 'down'}. {@code search}: TVmaze's answer for the title, if
+ * it was asked already. {@code kept}: gives what "Shows you might like" keeps; with it a name that finds nothing is looked at too:
+ * {@code fix}, the right way to write it (the service is then that one's), or {@code near}, up to three it may have been.
+ */
+export async function where(title, search = maze(title), kept = null) {
   const today = new Date(Date.now() - 8 * 3600e3).toISOString().slice(0, 10);   // the coast's day
-  const [page, found, said] = await Promise.all([reader(5000)(pbsPage(title)), search.catch(() => null), tmdb(title, today).catch(() => ({ why: 'down' }))]);
+  const [page, found, { said, results }] = await Promise.all([reader(5000)(pbsPage(title)), search.catch(() => null), tmdb(title, today).catch(() => ({ said: { why: 'down' }, results: [] }))]);
   const service = pbs(title, page) ? 'PBS' : fresh(title, found, today) || said.service || channel(title, found);
-  return service ? { service, all: [...new Set([service, ...(said.all || []), ...channels(title, found)])] } : { why: said.why };
+  const got = service ? { service, all: [...new Set([service, ...(said.all || []), ...channels(title, found)])] } : { why: said.why };
+  if (!kept || got.why === 'down') return got;
+  let all = [...ofTvmaze(title, found), ...ofTmdb(results)], right = fix(title, all);
+  if (!right && (service || got.why === 'two')) return got;
+  if (!right) {
+    all = all.concat(ofKept(await kept().catch(() => null)));
+    right = fix(title, all);
+    if (!right && !near(title, all).length) {   // by its longest words, then
+      const words = plain(title).split(' ').filter(w => w.length > 3).sort((a, b) => b.length - a.length).slice(0, 2);
+      if (words.length > 1) all = all.concat((await Promise.all(words.map(w => maze(w).catch(() => [])))).flatMap(f => ofTvmaze('', f)));
+      right = fix(title, all);
+    }
+  }
+  if (right) return { ...(service ? got : await where(right)), fix: right };
+  const maybe = near(title, all);
+  return maybe.length ? { ...got, near: maybe } : got;
 }

@@ -38,6 +38,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
+- v1.10 (27-Dec-2026): a name that isn't a show's gets "Did you mean…?", up to three to pick from, or Keep mine; apostrophes and capitals are put right by themselves; Confirm dates offers names too, each with its own tick
 - v1.9 (27-Dec-2026): a show added without a service finds its own (TMDB's where-to-watch, then TVmaze); on several, PBS, Netflix, Apple, HBO, Hulu, then the rest; Confirm dates shows a missing or wrong service too, and Update puts it right
 - v1.8 (27-Dec-2026): Shows you might like has movies too (from TMDB), up to 15, from the last six months; goes by what the household watched and liked on Netflix; fills up again on coming back in; a Help page on tailoring them
 - v1.7 (26-Dec-2026): a show added without a link finds its own page at its service, so Watch goes to it; Confirm dates does the same for the rest
