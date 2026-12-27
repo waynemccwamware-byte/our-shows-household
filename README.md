@@ -7,10 +7,10 @@ Netlify deploys this repo from `main`. **A push to `main` is the deploy.** Small
 branch preview first, then public on Wayne's OK.
 
 - `site/`: what is public. `index.html` is the page; `parse.js` reads a typed or spoken line into a show and formats dates.
-- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `dates` (Confirm dates, from TVmaze).
+- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `dates` (Confirm dates, from TVmaze), `page` (a show's own page at its service).
 - `netlify/house.mjs`, `pick.mjs`, `dates.mjs`, `first.mjs`: shared code for the functions. `first.mjs` is only the starting list, used once.
 - `tools/test-parse.mjs`: run `node tools/test-parse.mjs` before any push that touches `parse.js`.
-- `tools/test-dates.mjs`: the same for `netlify/dates.mjs`.
+- `tools/test-dates.mjs`, `tools/test-find.mjs`: the same for `netlify/dates.mjs` and `netlify/find.mjs`.
 - `package.json`: `@netlify/blobs`, which Netlify installs when it builds.
 
 ## Rules
@@ -22,7 +22,8 @@ branch preview first, then public on Wayne's OK.
 - No date means out now (Watch now). Any doubt about the date (TBA, `?`, a season, a month or year alone) means Waiting for news.
 - Confirm dates never trusts a foreign air date: imports (most PBS dramas) come back as not confirmed and stay as they are.
 - A show's `sure` is the date that was confirmed, green while it equals `when`; the server drops it when the date changes.
-- A show's `link` is its own page at the service. Paste one into the line under Edit to set it; Confirm dates fills it in where TVmaze has it. Without
+- A show's `link` is its own page at the service. It is looked up when a show is added (`netlify/find.mjs`), and by
+  Confirm dates for those without; paste one into the line under Edit to set it yourself. Only a whole, single match counts: no link is better than the wrong show. Without
   one, the button searches the service, or opens its front door (HBO and Hulu take no link to a search). `netlify/links.mjs` says which sites are kept.
 - The TV's home screen (spiffyspaceman/parents-tv, `OurShows.java`) lets no other site open, so `?tv` hides the Watch button unless it also has `?opens`.
 - This repo is the only source. The copy in parents-tv (`web/our-shows`) is older: never publish from it.
@@ -32,6 +33,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
+- v1.7 (26-Dec-2026): a show added without a link finds its own page at its service, so Watch goes to it; Confirm dates does the same for the rest
 - v1.6 (26-Dec-2026): a Watch button on shows in Watch now and Waiting for news, to the show's own page at its service
 - v1.5.1 (26-Dec-2026): Back and Escape close Confirm dates too
 - v1.5 (26-Dec-2026): a confirmed date is green, by Confirm dates or by "Date is confirmed" on the show

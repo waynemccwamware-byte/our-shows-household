@@ -88,7 +88,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon</h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.6</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.7</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -150,6 +150,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       const w = demo.find(x => 'dates/' + x.id === path);
       return w.title === 'The Spot' ? { is: 'change', when: '2027-01-20' } : { is: w.service === 'PBS' || !w.when && !w.out ? 'unknown' : 'same' };
     }
+    if (DEMO && path.startsWith('page')) return { link: '' };
     if (DEMO) {   // nothing kept, nothing sent
       const id = path.split('/')[2];
       if (method === 'PUT') demo = demo.filter(w => w.id !== id).concat({ ...body, id });
@@ -240,6 +241,28 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       draw(w.id);
       if (e.status === 401) door(e.why === 'new'); else say(e.why === 'full' ? 'The list is full.' : 'Not saved. Check the connection.');
     } finally { busy--; }
+    if (!gone && !w.link) seek(w.id);
+  }
+  /** A show saved without its own page: the site looks for it, and Watch goes there from then on. Nothing is said if it isn't found. */
+  const sought = new Set();
+  async function seek(id) {
+    const w = list.find(x => x.id === id), key = w && [id, w.title, w.service].join('|');
+    if (!w || !w.service || sought.has(key)) return;
+    sought.add(key);
+    try {
+      const page = (await call('GET', 'page/' + id)).link, now = list.find(x => x.id === id);
+      if (!page || !now || now.link || now.title !== w.title || now.service !== w.service) return;
+      const has = { ...now, link: page };
+      busy++; done++;
+      try { await call('PUT', 'shows/' + id, has); } finally { busy--; }
+      list = list.map(x => x === now ? has : x);
+      draw();
+      if (picked === now) {
+        picked = has;
+        const at = Shows.watch(has);
+        if (!$('about').hidden && !$('watch').hidden) { $('watch').href = at.url; $('watch').textContent = at.say; }
+      }
+    } catch (e) { /* the button searches the service, or opens it, as before */ }
   }
 
   // ---- drawing ------------------------------------------------------------------------------------------------------
@@ -386,7 +409,12 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
         const p = document.createElement('p'), b = document.createElement('b');
         b.textContent = (w.when ? Shows.short(w.when) : w.note || (w.out ? 'out now' : 'no date')) + ' → ' + Shows.short(o.when);
         p.append(w.title + ' ', b); $('moved').append(p);
-      } else unsure.push(w);
+      } else {
+        unsure.push(w);
+        const now = list.find(x => x.id === w.id);
+        if (o.link && now && !now.link) await change({ ...now, link: o.link });
+        if (mine !== checking) return;
+      }
       await until;
       if (mine !== checking) return;
     }
