@@ -7,7 +7,7 @@ Netlify deploys this repo from `main`. **A push to `main` is the deploy.** Small
 branch preview first, then public on Wayne's OK.
 
 - `site/`: what is public. `index.html` is the page; `parse.js` reads a typed or spoken line into a show and formats dates.
-- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `taste` keeps what a record says, `dates` (Confirm dates, from TVmaze), `page` (a show's own page at its service), `taste` (what a service's own record says of the household).
+- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `dates` (Confirm dates, from TVmaze), `page` (a show's own page at its service), `taste` (what a service's own record says of the household).
 - `netlify/house.mjs`, `pick.mjs`, `dates.mjs`, `first.mjs`: shared code for the functions. `first.mjs` is only the starting list, used once.
 - `tools/test-parse.mjs`: run `node tools/test-parse.mjs` before any push that touches `parse.js`.
 - `tools/test-dates.mjs`, `tools/test-find.mjs`: the same for `netlify/dates.mjs` and `netlify/find.mjs`. `tools/test-taste.mjs`: for `netlify/pick.mjs` and `netlify/taste.mjs`.
