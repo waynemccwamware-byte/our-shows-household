@@ -14,12 +14,12 @@
 <link rel="icon" href="icon-180.png">
 <style>
 :root {
-  --page: #f3f1ec; --card: #fff; --line: #e2ddd2; --t1: #1b1d21; --t2: #5f6268; --amber: #8a5a00; --frame: #d9961a; --go: #d9961a; --on-go: #1b1306;
+  --page: #f3f1ec; --card: #fff; --line: #e2ddd2; --t1: #1b1d21; --t2: #5f6268; --amber: #8a5a00; --sure: #2e7d32; --frame: #d9961a; --go: #d9961a; --on-go: #1b1306;
   --size: 17px; --row: 48px; --gap: 16px; --pad: 20px; --round: 18px;
 }
-@media (prefers-color-scheme: dark) { :root { --page: #0b0c0f; --card: #14171c; --line: #262b33; --t1: #f4f4f5; --t2: #a4a8b0; --amber: #ebaf34; --frame: #ebaf34; --go: #ebaf34; } }
+@media (prefers-color-scheme: dark) { :root { --sure: #43a047; --page: #0b0c0f; --card: #14171c; --line: #262b33; --t1: #f4f4f5; --t2: #a4a8b0; --amber: #ebaf34; --frame: #ebaf34; --go: #ebaf34; } }
 /* The TV: 960 by 540 of these pixels, read from the couch. */
-:root.tv { --page: #0b0c0f; --card: #14171c; --line: #262b33; --t1: #fff; --t2: #b4b8c0; --amber: #ebaf34; --frame: #ebaf34; --go: #ebaf34;
+:root.tv { --sure: #43a047; --page: #0b0c0f; --card: #14171c; --line: #262b33; --t1: #fff; --t2: #b4b8c0; --amber: #ebaf34; --frame: #ebaf34; --go: #ebaf34;
   --size: 20px; --row: 42px; --gap: 14px; --pad: 18px; --round: 20px; color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--page); color: var(--t1); font: 400 var(--size)/1.3 Roboto, -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
@@ -40,7 +40,7 @@ section { background: var(--card); border-radius: var(--round); padding-bottom: 
 .row .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .row .s { color: var(--t2); white-space: nowrap; }
 .row .d { width: 4.7em; flex: none; color: var(--t2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.row.near .d { color: var(--amber); }
+.row.near .d { color: var(--amber); } .row.sure .d { color: var(--sure); }
 .none { color: var(--t2); padding: .5em var(--pad) .7em; }
 @media (hover: hover) { :root:not(.tv) .row:hover { background: color-mix(in srgb, var(--line) 55%, transparent); } }
 :focus { outline: none; }
@@ -88,7 +88,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon</h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.4</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.5</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -105,7 +105,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 
 <div class="over" id="about" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aboutHead">
   <h3 id="aboutHead"></h3><p id="aboutSay"></p>
-  <div class="acts"><button id="edit">Edit</button><button id="next">Wait for the next season</button><button id="remove">Remove</button><button class="shut">Close</button></div>
+  <div class="acts"><button id="edit">Edit</button><button id="mark">Date is confirmed</button><button id="next">Wait for the next season</button><button id="remove">Remove</button><button class="shut">Close</button></div>
 </div></div>
 <div class="over" id="check" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="checkHead">
   <h3 id="checkHead">Confirm dates</h3><p id="checkSay" aria-live="polite"></p><div class="moved" id="moved"></div><p id="unsure" class="from"></p>
@@ -252,7 +252,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       $(k).lastElementChild.replaceChildren(...(g[k].length ? g[k].map(w => {
         const b = document.createElement('button');
         b.className = 'row'; b.dataset.id = w.id;
-        if (k === 'soon') { b.append(el('d', Shows.short(w.when))); b.classList.toggle('near', daysTo(w.when) <= 7); }
+        if (k === 'soon') { b.append(el('d', Shows.short(w.when))); b.classList.toggle('near', daysTo(w.when) <= 7); b.classList.toggle('sure', w.sure === w.when); }
         b.append(el('t', w.title), el('s', [k === 'waiting' ? w.note : '', w.service].filter(Boolean).join(' · ')));
         b.onclick = () => about(w);
         return b;
@@ -344,6 +344,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     if (!w.title) return;
     const id = picked ? picked.id : crypto.randomUUID(), isNew = !picked;
     shut();
+    if (picked && picked.when === w.when) w.sure = picked.sure;
     change({ id, ...w }, false, isNew ? w.title + ' added' : 'Saved');
   };
   $('add').onclick = () => write();
@@ -373,7 +374,12 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
         if (mine !== checking) return;
       }
       if (!o) { unsure.push(w); if (++down === 3 && !same && !moved.length) break; }
-      else if (o.is === 'same') same++;
+      else if (o.is === 'same') {
+        same++;
+        const now = list.find(x => x.id === w.id);
+        if (w.when && now && now.when === w.when && now.sure !== w.when) await change({ ...now, sure: w.when });   // its date turns green
+        if (mine !== checking) return;
+      }
       else if (o.is === 'change') {
         moved.push({ w, when: o.when });
         const p = document.createElement('p'), b = document.createElement('b');
@@ -394,7 +400,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     shut();
     const ok = [];
     for (const m of todo) {
-      await change({ ...m.was, when: m.when, note: '', out: false });
+      await change({ ...m.was, when: m.when, sure: m.when, note: '', out: false });
       if ((list.find(x => x.id === m.was.id) || {}).when === m.when) ok.push(m.was);
     }
     if (ok.length === todo.length) say(many(ok.length, 'date', 'dates') + ' updated', async () => { for (const w of ok) await change(w); });
@@ -404,11 +410,12 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     cameFrom = document.activeElement; picked = w;
     const k = Shows.place(w, today());
     $('aboutHead').textContent = w.title;
-    $('aboutSay').textContent = [w.service, w.when ? (k === 'now' ? 'Since ' : '') + Shows.short(w.when) : w.out ? 'Out now' : w.note || 'No date yet'].filter(Boolean).join(' · ');
-    $('next').hidden = k !== 'now';
+    $('aboutSay').textContent = [w.service, w.when ? (k === 'now' ? 'Since ' : '') + Shows.short(w.when) + (w.sure === w.when ? ', confirmed' : '') : w.out ? 'Out now' : w.note || 'No date yet'].filter(Boolean).join(' · ');
+    $('next').hidden = k !== 'now'; $('mark').hidden = k !== 'soon' || w.sure === w.when;
     $('about').hidden = false; $('edit').focus();
   }
   $('edit').onclick = () => write(picked);
+  $('mark').onclick = () => { const w = picked; shut(); change({ ...w, sure: w.when }, false, w.title + ': date confirmed'); };
   $('next').onclick = () => { const w = picked; shut(); change({ ...w, when: '', out: false, note: 'Next season' }, false, w.title + ' is waiting for its next season'); };
   $('remove').onclick = () => { const w = picked; shut(); change(w, true, w.title + ' removed'); if (TV) focus($('add')); };
   document.querySelectorAll('.shut').forEach(b => b.onclick = shut);

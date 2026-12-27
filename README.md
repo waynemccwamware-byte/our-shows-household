@@ -21,13 +21,15 @@ branch preview first, then public on Wayne's OK.
 - Entry takes any common date format, in any order with the show and service. With no year, it is the next time that date comes.
 - No date means out now (Watch now). Any doubt about the date (TBA, `?`, a season, a month or year alone) means Waiting for news.
 - Confirm dates never trusts a foreign air date: imports (most PBS dramas) come back as not confirmed and stay as they are.
+- A show's `sure` is the date that was confirmed, green while it equals `when`; the server drops it when the date changes.
 - Bump the version in the page footer with each change.
 - A household app: it follows the GeezerGeek apps' way of working (repo, deploys, previews, version), but it is not on
   the Control Panel, Open Counts, the shared footer or the app-to-app navigation.
 
 ## Versions
 
-- v1.4 (26-Dec-2026): Confirm dates button, checked against TVmaze; nothing is saved until Update
+- v1.5 (26-Dec-2026): a confirmed date is green, by Confirm dates or by "Date is confirmed" on the show
+- v1.4 (26-Dec-2026): Confirm dates button, checked against TVmaze; moved dates are saved only by Update
 - v1.3 (26-Dec-2026): a show entered with no date goes to Watch now; TBA, `?`, "Spring?" and the like go to Waiting for news
 - v1.2 (26-Dec-2026): moved to GitHub; version shown in the footer
 - v1.1 (26-Dec-2026): any common date format; dates shown as ddMMMyy

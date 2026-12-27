@@ -20,6 +20,7 @@ export default async (req, context) => {
     if (!(req.headers.get('content-type') || '').startsWith('application/json')) return answer({ why: 'type' }, 415);
     const w = await req.json().catch(() => null);
     const show = w && { id, title: text(w.title, 120), service: text(w.service, 24), when: /^20\d\d-\d\d-\d\d$/.test(w.when) ? w.when : '', note: text(w.note, 30), out: w.out === true };
+    if (show) show.sure = show.when && w.sure === show.when ? show.when : '';   // the date that was confirmed: another date is not
     if (!show || !show.title) return answer({ why: 'title' }, 400);
     if (!(await s.getMetadata('show/' + id)) && (await s.list({ prefix: 'show/' })).blobs.length >= MOST) return answer({ why: 'full' }, 409);
     await s.setJSON('show/' + id, show);
