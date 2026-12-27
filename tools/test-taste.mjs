@@ -39,7 +39,7 @@ is('no date', movie({ ...raw, release_date: '' }, 'Netflix', t => t), null);
 const many = Array.from({ length: 40 }, (_, i) => show(i + 1, 'S' + i, i % 2 ? ['Drama', 'Crime'] : ['Drama', 'Romance']));
 const downs = many.slice(0, 12).map(s => ({ id: s.id, title: s.title, service: s.service, genres: s.genres, up: false }));
 const after = pick(many, list, kinds, downs.map(d => d.id), downs);
-is('filled up again after many thumbs down', after.length, 15);
+is('not filled up with what is not like theirs', after.length, 0);
 is('and none of those come back', after.filter(s => downs.some(d => d.id === s.id)).length, 0);
 is('never a kind that is out', pick([...many, show(90, 'Ghosts', ['Drama', 'Horror'], 9.9)], list, kinds, [], downs).some(s => s.title === 'Ghosts'), false);
 const at = (season, more) => pick([{ ...back, season, ...more }], list, kinds, []).length;

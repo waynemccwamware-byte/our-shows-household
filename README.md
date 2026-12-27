@@ -38,7 +38,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
-- v1.10.1 (27-Dec-2026): Shows you might like fills up to 15 again after many thumbs down, and leaves out season 4 and up of a series they never watched
+- v1.10.1 (27-Dec-2026): Shows you might like leaves out season 4 and up of a series they never watched
 - v1.10 (27-Dec-2026): a name that isn't a show's gets "Did you mean…?", up to three to pick from, or Keep mine; apostrophes and capitals are put right by themselves; Confirm dates offers names too, each with its own tick
 - v1.9 (27-Dec-2026): a show added without a service finds its own (TMDB's where-to-watch, then TVmaze); on several, PBS, Netflix, Apple, HBO, Hulu, then the rest; Confirm dates shows a missing or wrong service too, and Update puts it right
 - v1.8 (27-Dec-2026): Shows you might like has movies too (from TMDB), up to 15, from the last six months; goes by what the household watched and liked on Netflix; fills up again on coming back in; a Help page on tailoring them

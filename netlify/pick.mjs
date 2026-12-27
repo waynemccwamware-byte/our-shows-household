@@ -61,13 +61,12 @@ export function pick(fresh, list, kinds, no, seen = [], taste = null) {
     if (have.has(name) || no.includes(s.id) || s.rating < LEAST || s.known < KNOWN || !s.genres.length) continue;
     if (s.genres.some(g => NOT.includes(g) && !(own[g] > 0))) continue;
     const fit = s.genres.reduce((n, g) => n + (like[g] || 0) - Math.max(0, RARE - Math.max(0, like[g] || 0)), 0);   // a kind they have little or none of counts against it
-    const far = fit <= 0.2;   // not much like theirs: only to fill the list up, after all that are, and never when nothing is known of them
-    if (far && !told.length && !share) continue;
+    if (fit <= 0.2) continue;   // close matches only, however few (Wayne, 27 Dec 2026)
     const score = s.rating + FIT * Math.min(1.5, fit) + Math.min(0.8, 3 * (on[s.service] || 0)) - 0.08 * Math.min(8, s.season - 1);
     const was = best.get(s.id);
-    if (!was || was.since < s.since) best.set(s.id, { ...s, score, far });
+    if (!was || was.since < s.since) best.set(s.id, { ...s, score });
   }
   const count = {};
-  return [...best.values()].sort((a, b) => a.far - b.far || b.score - a.score || String(a.id).localeCompare(String(b.id)))
-    .filter(s => (count[s.service] = (count[s.service] || 0) + 1) <= EACH).slice(0, MOST).map(({ far, ...s }) => s);
+  return [...best.values()].sort((a, b) => b.score - a.score || a.id - b.id)
+    .filter(s => (count[s.service] = (count[s.service] || 0) + 1) <= EACH).slice(0, MOST);
 }
