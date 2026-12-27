@@ -65,6 +65,7 @@ section { background: var(--card); border-radius: var(--round); padding-bottom: 
 .seen svg { width: 1.3em; height: 1.3em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; } .down svg { transform: rotate(180deg); }
 .pick { display: flex; align-items: center; padding-right: 8px; } .pick .row { flex: 1; min-width: 0; padding-right: 6px; } .pick .s { white-space: normal; margin-left: 10px; }
 .pick .thumb { flex: none; width: 42px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: var(--t2); } .thumb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+.tune { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; } .tune a { color: var(--amber); font-size: .85em; } .tv .tune a { display: none; }
 footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 .from { font-size: .8em; } .from a { color: inherit; } .tv .from a { text-decoration: none; }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -84,7 +85,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   <div class="side">
     <section id="now"><h2>Watch now</h2><div></div></section>
     <section id="waiting"><h2>Waiting for news</h2><div></div></section>
-    <section id="might" hidden><h2>Shows you might like</h2><div></div></section>
+    <section id="might" hidden><h2 class="tune">Shows you might like<a id="tune" href="help.html">Make these fit your taste</a></h2><div></div></section>
   </div>
   <section id="soon"><h2>Coming soon</h2><div></div></section>
 </main>
