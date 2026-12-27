@@ -13,7 +13,7 @@ up or down given on suggestions, now and in future.
 - **What makes the list:** a thumbs up, or more than 90% of a movie, or more than 4 episodes of a series.
   - Different episodes add up across profiles; the same episode twice counts once. A movie finished in several sittings counts as one viewing.
   - One thumbs up from either is enough. Trailers and previews don't count. Guests' shows are struck out when Wayne says so.
-- **Sean is a separate household** (Wayne, 27 Dec 2026): his viewing never goes into this list. If he wants the app he gets a copy of his own: a second site from this same repo, with its own list, passcode, services, taste and TMDB key. Not made yet; Sean is asked first.
+- **Sean is a separate household** (Wayne, 27 Dec 2026): his viewing never goes into this list. He gets a copy of his own: a second site from this same repo, with its own list, passcode, services, taste and TMDB key. Not made yet; it comes after this one is live. No need to ask him: he has been following the app. He finds the help page (`site/help.html`) from the foot of the app, even with an empty list.
 - **Loading a record:** each household's own Claude does it from the files, as here. No upload button.
 - **Two results:** a readable list for them to keep, and a data file for this app.
 - **Only shows released in the last 6 months or so.** No older ones, however good the match.
