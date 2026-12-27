@@ -164,7 +164,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     if (DEMO && path.startsWith('page')) return { link: '' };
     if (DEMO && path.startsWith('where')) return /river/i.test(path) ? { service: 'Netflix' } : /harbors/i.test(path) ? { fix: 'Harbor’s End', service: 'PBS', all: ['PBS'] } : /harbor/i.test(path) ? { why: 'none', near: [{ title: 'The Quiet Harbor', service: 'Netflix' }, { title: 'Harbour', service: '' }] } : { why: 'none' };
     if (DEMO) {   // nothing kept, nothing sent
-      const id = path.split('/')[2];
+      const id = path.split('/')[1];
       if (method === 'PUT') demo = demo.filter(w => w.id !== id).concat({ ...body, id });
       if (method === 'DELETE') demo = demo.filter(w => w.id !== id);
       return { shows: demo.slice() };
