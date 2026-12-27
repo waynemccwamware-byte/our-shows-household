@@ -13,6 +13,9 @@ export const SERVICES = { 'PBS': 'PBS', 'PBS Passport': 'PBS', 'PBS Masterpiece'
 const NOT = ['Fantasy', 'Supernatural', 'Science-Fiction', 'Horror', 'Children', 'Anime', 'War', 'Western', 'Adult', 'Animation'];
 const LEAST = 6.5, KNOWN = 90, MOST = 15, EACH = 5, DOWN = 1, TASTE = 0.6, RARE = 0.15, FIT = 3;
 
+/** Where what was looked up for the suggestions is kept. */
+export const KEPT = 'might/kept3';
+
 export const plain = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^the /, '');
 
 /** A season's first episode as kept, or null: not a premiere, not drama or comedy, not on a service here. */

@@ -53,7 +53,10 @@ section { background: var(--card); border-radius: var(--round); padding-bottom: 
 @media (max-width: 819px) { .side { display: contents; } #now { order: 1; } #soon { order: 2; } #waiting { order: 3; } #might { order: 4; } }
 @media (max-width: 460px) { .row { gap: 10px; } header { gap: 8px; } h1 { font-size: 1.4em; white-space: nowrap; } .top { gap: 6px; } .top button { font-size: .85em; padding: .6em .85em; } }
 @media (max-width: 380px) { h1 { font-size: 1.25em; } .top button { font-size: .8em; padding: .65em .7em; } }
-.moved { display: grid; gap: 8px; } .moved b { font-weight: 400; color: var(--amber); white-space: nowrap; }
+.moved { display: grid; gap: 8px; } .tick { display: flex; gap: 10px; text-align: left; border-radius: 8px; padding: 2px 4px; margin: -2px -4px; } .tick::before { content: ''; flex: none; width: 1em; height: 1em; margin-top: .22em; border: 1.5px solid var(--t2); border-radius: 4px; line-height: 1em; text-align: center; font-size: .9em; } .tick[aria-checked=true]::before { content: '✓'; border-color: var(--amber); color: var(--amber); }
+.tick b { white-space: normal; overflow-wrap: anywhere; } .tick[aria-checked=false] b { text-decoration: line-through; color: var(--t2); }
+#names { display: grid; gap: 10px; } #names button { border: 1px solid var(--line); border-radius: 14px; padding: .6em 1em; text-align: left; overflow-wrap: anywhere; } #names span { color: var(--t2); }
+.moved b { font-weight: 400; color: var(--amber); white-space: nowrap; }
 
 .over { position: fixed; inset: 0; background: rgb(0 0 0 / .62); display: grid; place-items: start center; padding: max(24px, env(safe-area-inset-top)) 16px 16px; overflow: auto; z-index: 2; }
 .sheet { width: min(620px, 100%); background: var(--card); border: 1px solid var(--line); border-radius: var(--round); padding: var(--pad); display: grid; gap: 14px; }
@@ -89,7 +92,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon</h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.9<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch.</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.10<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch.</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -112,6 +115,10 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   <h3 id="checkHead">Confirm dates</h3><p id="checkSay" aria-live="polite"></p><div class="moved" id="moved"></div><p id="unsure" class="from"></p>
   <div class="acts"><button class="go" id="update" hidden></button><button class="shut">Close</button></div>
   <p class="from">Dates from <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a></p>
+</div></div>
+<div class="over" id="meant" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="meantHead">
+  <h3 id="meantHead">Did you mean…?</h3><p id="meantSay"></p><div id="names"></div>
+  <div class="acts"><button id="mine">Keep mine</button></div>
 </div></div>
 <div class="over" id="maybe" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="maybeHead">
   <h3 id="maybeHead"></h3><p id="maybeSay"></p><p id="maybeAbout"></p>
@@ -150,13 +157,14 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     if (DEMO && path.startsWith('dates')) {
       const w = demo.find(x => 'dates/' + x.id === path);
       if (w.title === 'Heated Rivalry') return { is: 'unknown', service: 'HBO' };
+      if (w.title === 'Barbershop') return { is: 'unknown', near: [{ title: 'Barber Shop', service: 'Prime' }] };
       if (w.title === 'The Land') return { is: 'same', service: 'Netflix' };
       return w.title === 'The Spot' ? { is: 'change', when: '2027-01-20' } : { is: w.service === 'PBS' || !w.when && !w.out ? 'unknown' : 'same' };
     }
     if (DEMO && path.startsWith('page')) return { link: '' };
-    if (DEMO && path.startsWith('where')) return /river/i.test(path) ? { service: 'Netflix' } : { why: 'none' };
+    if (DEMO && path.startsWith('where')) return /river/i.test(path) ? { service: 'Netflix' } : /harbors/i.test(path) ? { fix: 'Harbor’s End', service: 'PBS', all: ['PBS'] } : /harbor/i.test(path) ? { why: 'none', near: [{ title: 'The Quiet Harbor', service: 'Netflix' }, { title: 'Harbour', service: '' }] } : { why: 'none' };
     if (DEMO) {   // nothing kept, nothing sent
-      const id = path.split('/')[2];
+      const id = path.split('/')[1];
       if (method === 'PUT') demo = demo.filter(w => w.id !== id).concat({ ...body, id });
       if (method === 'DELETE') demo = demo.filter(w => w.id !== id);
       return { shows: demo.slice() };
@@ -251,12 +259,12 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     if (!gone && !w.link) seek(w.id);
   }
   /** A show saved without its own page: the site looks for it, and Watch goes there from then on. Nothing is said if it isn't found. */
-  const sought = new Set();
+  const sought = new Set(), typed = new Set();   // typed: a name just typed, so it is looked at too
   async function seek(id) {
     const w = list.find(x => x.id === id), key = w && [id, w.title, w.service].join('|');
     if (!w || sought.has(key)) return;
     sought.add(key);
-    if (!w.service) return serve(w);
+    if (!w.service || typed.has(id)) { await serve(w, typed.delete(id)); if (w.service) sought.delete(key); return seek(id); }
     try {
       const page = (await call('GET', 'page/' + id)).link, now = list.find(x => x.id === id);
       if (!page || !now || now.link || now.title !== w.title || now.service !== w.service) return;
@@ -275,13 +283,34 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 
   /** A show saved without a service: the site looks for that first, and says what it found. One they type always stands. */
   const WHY = { rent: ' is only to rent or buy', two: ': there’s more than one of that name. Edit it to add the service.', none: ': no service found. Edit it to add one.', down: ': the service couldn’t be looked up. Edit it to add one.' };
-  async function serve(w) {
+  async function serve(w, asks) {
     let o;
     try { o = await call('GET', 'where?title=' + encodeURIComponent(w.title)); } catch (e) { o = { why: 'down' }; }
     const now = list.find(x => x.id === w.id);
-    if (!now || now.service || now.title !== w.title) return;
-    if (o.service) await change({ ...now, service: o.service }, false, w.title + ' is on ' + o.service);
+    if (!now || now.service !== w.service || now.title !== w.title) return;
+    if (asks && now.named !== now.title) {
+      if (o.fix) return change({ ...now, title: o.fix, service: now.service || o.service || '' }, false, 'Now ' + o.fix + (!now.service && o.service ? ', on ' + o.service : ''));
+      if (o.near) return meant(now, o.near);
+    }
+    if (now.service) return;
+    if (o.service && !o.fix) await change({ ...now, service: o.service }, false, w.title + ' is on ' + o.service);
     else if (WHY[o.why]) say(w.title + WHY[o.why]);
+  }
+  /** "Did you mean…?": once nothing else is open. Closed without an answer, it changes nothing. */
+  async function meant(w, near) {
+    while (open()) await rest(700);
+    const same = () => { const now = list.find(x => x.id === w.id); return now && now.title === w.title ? now : null; };
+    if (!same()) return;
+    cameFrom = document.activeElement;
+    $('meantSay').textContent = 'You typed “' + w.title + '”.';
+    $('names').replaceChildren(...near.map(n => {
+      const b = document.createElement('button');
+      b.append(n.title, el('s', n.service ? ' · ' + n.service : ''));
+      b.onclick = () => { const now = same(); shut(); if (now) change({ ...now, title: n.title, link: '' }, false, 'Now ' + n.title); };
+      return b;
+    }));
+    $('mine').onclick = () => { const now = same(); shut(); if (now) change({ ...now, named: now.title }, false, 'Kept as ' + now.title); };
+    $('meant').hidden = false; $('names').firstElementChild.focus();
   }
 
   // ---- drawing ------------------------------------------------------------------------------------------------------
@@ -330,17 +359,17 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   }
 
   // ---- the sheets ---------------------------------------------------------------------------------------------------
-  const open = () => ['door', 'write', 'about', 'maybe', 'check'].map($).find(e => !e.hidden);
+  const open = () => ['door', 'write', 'about', 'maybe', 'meant', 'check'].map($).find(e => !e.hidden);
   function shut() {
     if (hearing) hearing.abort();
     checking++;
-    $('write').hidden = $('about').hidden = $('maybe').hidden = $('check').hidden = true;
+    $('write').hidden = $('about').hidden = $('maybe').hidden = $('meant').hidden = $('check').hidden = true;
     focus(cameFrom && (cameFrom.isConnected ? cameFrom : document.querySelector('[data-id="' + CSS.escape(cameFrom.dataset.id || '') + '"]')) || (TV && $('add')));
   }
   function door(isNew) {
     if (!$('door').hidden) return;
     checking++;
-    $('write').hidden = $('about').hidden = $('maybe').hidden = $('check').hidden = true;
+    $('write').hidden = $('about').hidden = $('maybe').hidden = $('meant').hidden = $('check').hidden = true;
     doorNew = isNew; list = []; might = []; mightAt = fetched = 0; acted = false; asOf();
     document.querySelector('main').hidden = document.querySelector('header').hidden = true;
     $('doorSay').textContent = isNew ? 'Choose a passcode for the household, six characters or more. Each TV, computer and phone asks for it once.' : 'The household passcode, once on this device.';
@@ -388,6 +417,8 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     shut();
     if (picked && picked.when === w.when) w.sure = picked.sure;
     if (picked && !w.link && picked.title === w.title && picked.service === w.service) w.link = picked.link;
+    if (picked && picked.named === w.title) w.named = w.title;
+    if (!picked || picked.title !== w.title) typed.add(id);
     if (picked && picked.service && !w.service) sought.add([id, w.title, ''].join('|'));   // taken off on purpose
     change({ id, ...w }, false, isNew ? w.title + ' added' : 'Saved');
   };
@@ -417,11 +448,16 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
         }
         if (mine !== checking) return;
       }
-      if (o && o.service) {   // on the list without one, or with one it isn’t on: shown, and saved with Update
-        const p = document.createElement('p'), b = document.createElement('b'), when = o.is === 'change' ? o.when : '';
-        moved.push({ w, when, same: o.is === 'same', service: o.service, link: '' });
-        b.textContent = (w.service ? w.service + ' ' : '') + '→ ' + [o.service, when && Shows.short(when)].filter(Boolean).join(', ');
-        p.append(w.title + ' ', b); $('moved').append(p);
+      if (o && (o.service || o.near)) {   // on the list without one, or with one it isn’t on: shown, and saved with Update
+        const b = document.createElement('b'), when = o.is === 'change' ? o.when : '', name = o.near ? o.near[0].title : '', p = document.createElement(name ? 'button' : 'p');
+        const m = { w, when, same: o.is === 'same', service: o.service || '', name, keep: false, link: '' };
+        moved.push(m);
+        if (name) {   // its own tick: taken off, the name stays and isn’t asked about again
+          p.type = 'button'; p.className = 'tick'; p.setAttribute('role', 'checkbox'); p.setAttribute('aria-checked', 'true');
+          p.onclick = () => { m.keep = !m.keep; p.setAttribute('aria-checked', String(!m.keep)); };
+        }
+        b.textContent = (w.service && !name ? w.service + ' ' : '') + '→ ' + [name, m.service, when && Shows.short(when)].filter(Boolean).join(', ');
+        const words = document.createElement('span'); words.append(w.title + ' ', b); p.append(words); $('moved').append(p);
         if (o.is === 'same') same++;
       }
       else if (!o) { unsure.push(w); if (++down === 3 && !same && !moved.length) break; }
@@ -449,19 +485,19 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     if (down === 3 && !same && !moved.length) { $('checkSay').textContent = 'No answer. Try again in a while.'; return; }
     $('checkSay').textContent = many(same, 'date', 'dates') + ' confirmed, ' + (moved.length ? moved.length + ' to update' : 'nothing to update') + '.';
     if (unsure.length) $('unsure').textContent = 'Not listed with a US date, so left as they are: ' + unsure.map(w => w.title).join(', ') + '.';
-    if (moved.length) { $('update').textContent = 'Update ' + (moved.some(m => m.service) ? many(moved.length, 'show', 'shows') : many(moved.length, 'date', 'dates')); $('update').hidden = false; $('update').focus(); }
+    if (moved.length) { $('update').textContent = 'Update ' + (moved.some(m => m.service || m.name) ? many(moved.length, 'show', 'shows') : many(moved.length, 'date', 'dates')); $('update').hidden = false; $('update').focus(); }
   };
   $('update').onclick = async () => {
-    const todo = moved.map(m => ({ w: m.w, was: list.find(x => x.id === m.w.id), when: m.when, same: m.same, service: m.service, link: m.link })).filter(m => m.was && (!m.service || m.was.service === m.w.service));
+    const todo = moved.map(m => ({ w: m.w, was: list.find(x => x.id === m.w.id), when: m.when, same: m.same, service: m.service, name: m.name, keep: m.keep, link: m.link })).filter(m => m.was && (!m.name || m.was.title === m.w.title) && (!m.service || m.was.service === m.w.service));
     shut();
     const ok = [];
     for (const m of todo) {
-      const w = { ...m.was, service: m.service || m.was.service, link: m.service ? '' : m.was.link || m.link, ...(m.when && { when: m.when, sure: m.when, note: '', out: false }), ...(m.same && { sure: m.was.when }) };
+      const w = { ...m.was, service: m.service || m.was.service, link: m.service || m.name && !m.keep ? '' : m.was.link || m.link, ...(m.name && (m.keep ? { named: m.was.title } : { title: m.name })), ...(m.when && { when: m.when, sure: m.when, note: '', out: false }), ...(m.same && { sure: m.was.when }) };
       await change(w);
       const now = list.find(x => x.id === w.id) || {};
-      if (now.when === w.when && now.service === w.service) ok.push(m.was);
+      if (now.when === w.when && now.service === w.service && now.title === w.title) ok.push(m.was);
     }
-    if (ok.length === todo.length) say((todo.some(m => m.service) ? many(ok.length, 'show', 'shows') : many(ok.length, 'date', 'dates')) + ' updated', async () => { for (const w of ok) await change(w); });
+    if (ok.length === todo.length) say((todo.some(m => m.service || m.name) ? many(ok.length, 'show', 'shows') : many(ok.length, 'date', 'dates')) + ' updated', async () => { for (const w of ok) await change(w); });
   };
 
   function about(w) {
@@ -481,7 +517,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   $('next').onclick = () => { const w = picked; shut(); change({ ...w, when: '', out: false, note: 'Next season' }, false, w.title + ' is waiting for its next season'); };
   $('remove').onclick = () => { const w = picked; shut(); change(w, true, w.title + ' removed'); if (TV) focus($('add')); };
   document.querySelectorAll('.shut').forEach(b => b.onclick = shut);
-  ['write', 'about', 'maybe', 'check'].forEach(id => $(id).onclick = e => { if (e.target === $(id)) shut(); });
+  ['write', 'about', 'maybe', 'meant', 'check'].forEach(id => $(id).onclick = e => { if (e.target === $(id)) shut(); });
 
   // ---- by voice, where the browser hears (Safari and Chrome on a Mac; the phone and the TV have it on their keyboards) ----
   const Ear = window.SpeechRecognition || window.webkitSpeechRecognition;

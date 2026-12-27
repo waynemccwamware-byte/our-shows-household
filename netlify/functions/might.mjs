@@ -1,6 +1,6 @@
 import { answer, house, known, store } from '../house.mjs';
 import { ask as tmdb, kindByTitle, kindsOf, recent } from '../movies.mjs';
-import { pick, plain, short, slim } from '../pick.mjs';
+import { KEPT, pick, plain, short, slim } from '../pick.mjs';
 import { FROM, together } from '../taste.mjs';
 
 /**
@@ -9,7 +9,7 @@ import { FROM, together } from '../taste.mjs';
  * than 20 questions in 10 seconds): only titles on the list are sent, to learn what kind of show each is. What it said is kept, a
  * day at a time, so most looks ask nothing. A first one, or one after a long while, does a part and says `more`: ask again in 10 s.
  */
-const DAYS = 183, AT_ONCE = 16, AGAIN = 12 * 3600e3, OLD = 150 * 864e5, KEPT = 'might/kept3', NO = 'might/no/', SEEN = 'might/seen/', RULES = 3;   // other rules on what is kept: the days are read again
+const DAYS = 183, AT_ONCE = 16, AGAIN = 12 * 3600e3, OLD = 150 * 864e5, NO = 'might/no/', SEEN = 'might/seen/', RULES = 3;   // other rules on what is kept: the days are read again
 const ask = async path => {
   const r = await fetch('https://api.tvmaze.com/' + path, { signal: AbortSignal.timeout(7000) });
   if (!r.ok) throw new Error('TVmaze ' + r.status);
