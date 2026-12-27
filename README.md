@@ -15,6 +15,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Rules
 
+- **Suggestions and the household's taste: read `TASTE.md` first.** It has the goal, Wayne's rules, the privacy limits and where the work stands.
 - **Never clear or rewrite the saved data**: the Netlify Blobs store `our-shows` holds the list and the passcode (hashed). It is not in this repo.
 - Always this one Netlify site (`our-shows-household`, 86cf6d5f-f106-491f-85c7-316be932563c). Never create another.
 - Dates are shown as ddMMMyy (17Jan27) here, for compactness. The GeezerGeek apps use dd-mmm-yyyy.
