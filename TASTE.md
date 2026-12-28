@@ -10,7 +10,7 @@ up or down given on suggestions, now and in future.
 
 - **A "show" is a movie or a series**, everywhere: the list, the records and the suggestions.
 - **One household.** The two of them nearly always watch together, so every profile counts as both, with no names kept.
-- **What makes the list:** a thumbs up, or more than 90% of a movie, or more than 4 episodes of a series.
+- **What makes the list:** a thumbs up, or more than 90% of a movie, or more than 4 episodes of a series, or all of a series that has 4 or fewer (Wayne, 27 Dec 2026).
   - Different episodes add up across profiles; the same episode twice counts once. A movie finished in several sittings counts as one viewing.
   - One thumbs up from either is enough. Trailers and previews don't count. Guests' shows are struck out when Wayne says so.
 - **Sean is a separate household** (Wayne, 27 Dec 2026): his viewing never goes into this list. He gets a copy of his own: a second site from this same repo, with its own list, passcode, services, taste and TMDB key. Not made yet; it comes after this one is live. No need to ask him: he has been following the app. He finds the help page (`site/help.html`) from the foot of the app, even with an empty list.
