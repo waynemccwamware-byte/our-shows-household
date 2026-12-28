@@ -38,6 +38,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
+- v1.10.5 (27-Dec-2026): PBS viewing history counts toward the suggestions
 - v1.10.4 (27-Dec-2026): entries closer together on the TV
 - v1.10.3 (27-Dec-2026): on the TV everything is a fifth smaller, so more fits
 - v1.10.2 (27-Dec-2026): section titles in amber
