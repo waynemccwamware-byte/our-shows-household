@@ -1,7 +1,7 @@
 import { answer, house, known, store } from '../house.mjs';
 import { clean, FROM } from '../taste.mjs';
 
-/** PUT /api/taste/netflix (or prime, apple): keeps what that service's record says of the household (taste.mjs). DELETE forgets it. GET says how much is kept. */
+/** PUT /api/taste/netflix (or prime, apple, pbs): keeps what that service's record says of the household (taste.mjs). DELETE forgets it. GET says how much is kept. */
 export default async (req, context) => {
   const h = await house();
   if (!known(h, context)) return answer({ why: h ? 'code' : 'new' }, 401);

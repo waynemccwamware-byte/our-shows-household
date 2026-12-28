@@ -5,7 +5,7 @@ import { plain } from './pick.mjs';
  * season they saw, for a series they like}}. It is made on the
  * Mac from the file the service sends, and holds no dates, times or names. Each service has one of its own; a new one takes the old one's place.
  */
-export const FROM = ['netflix', 'prime', 'apple'];
+export const FROM = ['netflix', 'prime', 'apple', 'pbs'];
 const LIKES = 800, WATCHED = 3000;
 const text = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, n);
 
