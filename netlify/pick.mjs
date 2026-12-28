@@ -1,5 +1,5 @@
 /**
- * "Shows you might like": which of the last six months' premieres are nearest the household's own list. Plain rules, no
+ * "Shows you might like": which of the last twelve months' premieres are nearest the household's own list. Plain rules, no
  * network, so check.js can try them. A show here is what `slim` keeps of a TVmaze episode.
  */
 /**
@@ -14,7 +14,7 @@ const NOT = ['Fantasy', 'Supernatural', 'Science-Fiction', 'Horror', 'Children',
 const LEAST = 6.5, KNOWN = 90, MOST = 15, EACH = 5, DOWN = 1, TASTE = 0.6, RARE = 0.15, FIT = 3, LATE = 4;   // LATE: a season to start a series at is an earlier one
 
 /** Where what was looked up for the suggestions is kept. */
-export const KEPT = 'might/kept3';
+export const KEPT = 'might/kept4';
 
 export const plain = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^the /, '');
 

@@ -9,7 +9,7 @@ export const AT = { 'Netflix': 'Netflix', 'Netflix Standard with Ads': 'Netflix'
   'Apple TV': 'Apple', 'Apple TV+': 'Apple', 'Apple TV Plus': 'Apple', 'HBO Max': 'HBO', 'Max': 'HBO', 'PBS': 'PBS', 'PBS Masterpiece Amazon Channel': '', 'Tubi TV': 'Tubi', 'Tubi': 'Tubi' };
 const KIND = { 28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime', 99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History', 27: 'Horror',
   10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Science-Fiction', 53: 'Thriller', 10752: 'War', 37: 'Western' };
-const VOTES = 15, PAGES = 2;
+const VOTES = 15, PAGES = 4;
 
 export const kindsOf = m => (m.genre_ids || (m.genres || []).map(g => g.id)).map(g => KIND[g]).filter(Boolean);
 

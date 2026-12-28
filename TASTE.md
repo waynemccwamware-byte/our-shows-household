@@ -16,7 +16,7 @@ up or down given on suggestions, now and in future.
 - **Sean is a separate household** (Wayne, 27 Dec 2026): his viewing never goes into this list. He gets a copy of his own: a second site from this same repo, with its own list, passcode, services, taste and TMDB key. Not made yet; it comes after this one is live. No need to ask him: he has been following the app. He finds the help page (`site/help.html`) from the foot of the app, even with an empty list.
 - **Loading a record:** each household's own Claude does it from the files, as here. No upload button.
 - **Two results:** a readable list for them to keep, and a data file for this app.
-- **Only shows released in the last 6 months or so.** No older ones, however good the match.
+- **Only shows released in the last 12 months** (6 until 27 Dec 2026, when Wayne widened it). No older ones, however good the match.
 - **Up to 15 suggestions.** The list gets shorter as they act on it, and fills up again the next time they come into the app.
 - **Outline first:** Wayne wants a clear outline of how it will work, and says yes to it, before anything is built.
 - New suggestions are shown to Wayne beside the old ones before they go live.
