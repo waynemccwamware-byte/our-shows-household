@@ -38,6 +38,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
+- v1.10.3 (27-Dec-2026): on the TV everything is a fifth smaller, so more fits
 - v1.10.2 (27-Dec-2026): section titles in amber
 - v1.10.1 (27-Dec-2026): Shows you might like leaves out season 4 and up of a series they never watched
 - v1.10 (27-Dec-2026): a name that isn't a show's gets "Did you mean…?", up to three to pick from, or Keep mine; apostrophes and capitals are put right by themselves; Confirm dates offers names too, each with its own tick
