@@ -20,7 +20,7 @@
 @media (prefers-color-scheme: dark) { :root { --sure: #43a047; --page: #0b0c0f; --card: #14171c; --line: #262b33; --t1: #f4f4f5; --t2: #a4a8b0; --amber: #ebaf34; --frame: #ebaf34; --go: #ebaf34; } }
 /* The TV: 960 by 540 of these pixels, read from the couch. */
 :root.tv { --sure: #43a047; --page: #0b0c0f; --card: #14171c; --line: #262b33; --t1: #fff; --t2: #b4b8c0; --amber: #ebaf34; --frame: #ebaf34; --go: #ebaf34;
-  --size: 20px; --row: 42px; --gap: 14px; --pad: 18px; --round: 20px; color-scheme: dark; }
+  --size: 16px; --row: 34px; --gap: 12px; --pad: 15px; --round: 17px; color-scheme: dark; }
 * { box-sizing: border-box; margin: 0; }
 html { background: var(--page); color: var(--t1); font: 400 var(--size)/1.3 Roboto, -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
 body { min-height: 100vh; padding: max(20px, env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(var(--pad), env(safe-area-inset-left)); }
@@ -78,7 +78,8 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 #say button { text-decoration: underline; text-underline-offset: 3px; }
 #say :focus { outline-color: var(--page); }
 @media (min-width: 820px) { #say { left: max(var(--pad), calc((100vw - 1120px) / 2)); transform: none; } }
-.tv body { padding: 30px 48px 40px; }
+.tv body { padding: 27px 48px 32px; } .tv header { margin-bottom: 14px; } .tv h2 { padding: 11px var(--pad) 4px; } .tv footer { font-size: .78em; }
+.tv .pick .thumb { width: 36px; height: 32px; } .tv .thumb svg { width: 19px; height: 19px; }
 .tv #say { left: 48px; }
 </style>
 </head>
@@ -92,7 +93,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon</h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.10.2<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch.</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.10.3<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch.</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
