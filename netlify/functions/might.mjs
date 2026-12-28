@@ -4,12 +4,12 @@ import { KEPT, pick, plain, short, slim } from '../pick.mjs';
 import { FROM, together } from '../taste.mjs';
 
 /**
- * GET /api/might: up to fifteen shows, movies and series, from the last six months that are like the household's own (pick.mjs). DELETE /api/might/:id
+ * GET /api/might: up to fifteen shows, movies and series, from the last twelve months that are like the household's own (pick.mjs). DELETE /api/might/:id
  * turns one down, POST {up} is a thumb up or down for one they have watched, PUT takes either back. The movies come from TMDB (movies.mjs), the series' premieres from TVmaze's free listings (CC BY-SA; it asks to be named, and for no more
  * than 20 questions in 10 seconds): only titles on the list are sent, to learn what kind of show each is. What it said is kept, a
  * day at a time, so most looks ask nothing. A first one, or one after a long while, does a part and says `more`: ask again in 10 s.
  */
-const DAYS = 183, AT_ONCE = 16, AGAIN = 12 * 3600e3, OLD = 150 * 864e5, NO = 'might/no/', SEEN = 'might/seen/', RULES = 3;   // other rules on what is kept: the days are read again
+const DAYS = 365, AT_ONCE = 16, AGAIN = 12 * 3600e3, OLD = 150 * 864e5, NO = 'might/no/', SEEN = 'might/seen/', RULES = 3;   // other rules on what is kept: the days are read again
 const ask = async path => {
   const r = await fetch('https://api.tvmaze.com/' + path, { signal: AbortSignal.timeout(7000) });
   if (!r.ok) throw new Error('TVmaze ' + r.status);
