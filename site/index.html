@@ -57,7 +57,6 @@ section { background: var(--card); border-radius: var(--round); padding-bottom: 
 .n { display: none; }
 @media (min-width: 740px) and (min-height: 500px) {
   main { grid-template: "now soon" var(--r1, minmax(0, 1fr)) "waiting might" var(--r2, minmax(0, 1fr)) / minmax(0, 5fr) minmax(0, 7fr); height: calc(100vh - var(--top, 100px) - 42px); height: calc(100dvh - var(--top, 100px) - 42px - env(safe-area-inset-bottom)); align-content: start; }
-  main.three { grid-template-areas: "now soon" "waiting soon"; }
   .side { display: contents; } #now { grid-area: now; } #soon { grid-area: soon; } #waiting { grid-area: waiting; } #might { grid-area: might; }
   main section { display: flex; flex-direction: column; min-height: 0; align-self: stretch; }
   footer, .tv footer { display: flex; flex-wrap: wrap; padding-top: 8px; line-height: 16px; } footer > div { white-space: nowrap; } #asOf:not([hidden]) + div::before { content: '\00a0· '; } /* one line on the screen; the TMDB notice is below it */
@@ -108,7 +107,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon<span class="n"></span></h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.13.1<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.13.2<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -239,7 +238,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     } catch (e) { voiceFor = ''; }
   }
   // ---- shows you might like: the site looks them up, a part at a time when it has been a while -------------------------
-  let might = [], fetched = 0, mightAt = 0, mightSoon, asking = false, acted = false;   // acted: one was taken off, so the list only gets shorter until they come in again
+  let might = [], fetched = 0, mightAt = 0, mightSoon, asking = false, none = 'Looking…', acted = false;   // acted: one was taken off, so the list only gets shorter until they come in again
   async function look(tries = 0) {
     if (asking) return;
     asking = true;
@@ -248,9 +247,11 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       const o = await call('GET', 'might'), was = JSON.stringify(might);
       fetched = o.at || 0; asOf();
       if (!acted && JSON.stringify(o.picks) !== was) { might = o.picks; if (!document.querySelector('main').hidden && !open()) draw(); }
-      if (o.more && tries < 50) mightSoon = setTimeout(() => look(tries + 1), 11e3);
-    } catch (e) { /* the list is what matters: these can wait for the next look */ } finally { asking = false; }
+      if (o.more && tries < 50) mightSoon = setTimeout(() => look(tries + 1), 11e3); else none = 'Nothing new that fits just now';
+    } catch (e) { none = 'They didn’t come this time'; /* the list is what matters: these can wait for the next look */ } finally { asking = false; empty(); }
   }
+  /** With no suggestions their card says so: with four cards it keeps its place. */
+  function empty() { if (!might.length) $('might').lastElementChild.replaceChildren(Object.assign(el('none', none), { style: 'display:block' })); }
   /** The note at the foot: when the suggestions were last looked up. */
   function asOf() {
     $('asOf').hidden = !fetched || document.querySelector('main').hidden;
@@ -379,7 +380,6 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       }) : [Object.assign(el('none', none[k]), { style: 'display:block' })]));
     }
     asOf();
-    $('might').hidden = !might.length;
     $('might').lastElementChild.replaceChildren(...might.map(p => {
       const line = document.createElement('div'), b = document.createElement('button'), t = el('t', p.title);
       line.className = 'pick'; b.className = 'row'; b.dataset.id = 'might' + p.id;
@@ -397,7 +397,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     }));
     document.querySelector('main').hidden = document.querySelector('header').hidden = false;
     for (const [k, many] of [['now', g.now], ['soon', g.soon], ['waiting', g.waiting], ['might', might]]) $(k).querySelector('.n').textContent = many.length ? ' · ' + many.length : '';
-    fit();
+    empty(); fit();
     if (!open()) focus(id && document.querySelector('[data-id="' + CSS.escape(id) + '"]') || (TV && document.activeElement === document.body && $('add')));
   }
   // ---- four cards on one screen: the heights, and what is still below ---------------------------------------------------
@@ -407,14 +407,13 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   function fit() {
     const main = document.querySelector('main'), s = main.style;
     if (main.hidden) return;
-    main.classList.toggle('three', $('might').hidden);
+    $('might').hidden = !might.length && !four.matches;
     if (four.matches) {
       s.setProperty('--top', main.offsetTop + 'px');
-      const need = id => ($(id).hidden ? 0 : $(id).firstElementChild.offsetHeight + $(id).lastElementChild.scrollHeight + 8), gap = parseFloat(getComputedStyle(main).rowGap) || 0;
+      const need = id => $(id).firstElementChild.offsetHeight + $(id).lastElementChild.scrollHeight + 8, gap = parseFloat(getComputedStyle(main).rowGap) || 0;
       s.removeProperty('--r1'); s.removeProperty('--r2');
       lists.forEach(l => { l.style.height = '0'; });   // else a card says it needs what it has
-      const all = main.clientHeight - gap, half = all / 2, alone = $('might').hidden, soon = need('soon');
-      const one = alone ? need('now') : Math.max(need('now'), soon), two = alone ? Math.max(need('waiting'), soon - gap - one) : Math.max(need('waiting'), need('might'));
+      const all = main.clientHeight - gap, half = all / 2, one = Math.max(need('now'), need('soon')), two = Math.max(need('waiting'), need('might'));
       lists.forEach(l => { l.style.height = ''; });
       const [a, b] = one + two <= all ? [one, two] : one < half ? [one, all - one] : two < half ? [all - two, two] : [half, half];
       s.setProperty('--r1', a + 'px'); s.setProperty('--r2', b + 'px');

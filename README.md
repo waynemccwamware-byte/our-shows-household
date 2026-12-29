@@ -40,6 +40,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
+- v1.13.2 (29-Dec-2026): the four cards keep their places when there are no suggestions left
 - v1.13.1 (29-Dec-2026): with four cards, when the suggestions were updated and the version share one line that fits on the screen; TMDB's notice is below it
 - v1.13 (29-Dec-2026): on the TV, computers and iPads the four cards are two by two on one screen, in equal rows, each scrolling by itself; each title has its count
 - v1.12.1 (29-Dec-2026): Confirm dates is now Confirm data: it checks the languages too, for every show on the list
