@@ -205,6 +205,12 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     const v = w.lang ? w : voices[w.id] || {};
     return w.voice === 'en' ? '' : [v.lang, HOW[w.voice || v.how]].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase());
   }
+  /** On its row, short: Ger, or Ger+ where it can be heard in English. The library codes (ISO 639-2/B), which go by the English names. */
+  const CODE = { Cantonese: 'Chi', Czech: 'Cze', Dutch: 'Dut', Icelandic: 'Ice', Irish: 'Gle', Japanese: 'Jpn', Malay: 'May', Persian: 'Per', Romanian: 'Rum', Serbian: 'Srp', Croatian: 'Hrv', Spanish: 'Spa', Welsh: 'Wel', Slovenian: 'Slv', Basque: 'Baq', Galician: 'Glg', Tagalog: 'Tgl' };
+  function code(w) {
+    const v = w.lang ? w : voices[w.id] || {}, how = w.voice || v.how;
+    return how === 'en' ? '' : v.lang ? (CODE[v.lang] || v.lang.slice(0, 3)) + (how === 'dub' ? '+' : '') : spoken(w);
+  }
   /** Asked again only when a name or a service on the list is another. */
   async function hear(tries = 0) {
     const key = JSON.stringify(list.map(w => [w.id, w.title, w.service]).sort());
@@ -352,7 +358,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
         const b = document.createElement('button');
         b.className = 'row'; b.dataset.id = w.id;
         if (k === 'soon') { b.append(el('d', Shows.short(w.when))); b.classList.toggle('near', daysTo(w.when) <= 7); b.classList.toggle('sure', w.sure === w.when); }
-        b.append(el('t', w.title), el('s', [k === 'waiting' ? w.note : '', w.service, spoken(w)].filter(Boolean).map(x => x.replaceAll(' ', '\u00a0')).join('\u00a0· ')));
+        b.append(el('t', w.title), el('s', [k === 'waiting' ? w.note : '', w.service, code(w)].filter(Boolean).map(x => x.replaceAll(' ', '\u00a0')).join('\u00a0· ')));
         b.onclick = () => about(w);
         return b;
       }) : [Object.assign(el('none', none[k]), { style: 'display:block' })]));
@@ -362,7 +368,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     $('might').lastElementChild.replaceChildren(...might.map(p => {
       const line = document.createElement('div'), b = document.createElement('button'), t = el('t', p.title);
       line.className = 'pick'; b.className = 'row'; b.dataset.id = 'might' + p.id;
-      t.append(' ', el('s', [p.service, spoken(p), kind(p)].filter(Boolean).join(' · ').replaceAll(' ', '\u00a0'))); b.append(t);
+      t.append(' ', el('s', [p.service, code(p), kind(p)].filter(Boolean).join(' · ').replaceAll(' ', '\u00a0'))); b.append(t);
       b.onclick = () => maybe(p);
       line.append(b, ...[true, false].map(up => {
         const h = document.createElement('button');

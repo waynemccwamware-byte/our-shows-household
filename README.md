@@ -40,7 +40,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
-- v1.12 (29-Dec-2026): a show not in English says its language, and dubbed or subtitles where that is known, in every section; Language on a show puts it right; Shows you might like has foreign shows too, but only those dubbed into English
+- v1.12 (29-Dec-2026): a show not in English says its language in every section, Ger, or Ger+ where it is dubbed into English (ISO 639-2/B codes; the show itself says it in full); Language on a show puts it right; Shows you might like has foreign shows too, but only those dubbed into English
 - v1.11 (27-Dec-2026): Shows you might like looks back twelve months, not six
 - v1.10.5 (27-Dec-2026): PBS viewing history counts toward the suggestions
 - v1.10.4 (27-Dec-2026): entries closer together on the TV
