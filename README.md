@@ -22,7 +22,7 @@ branch preview first, then public on Wayne's OK.
 - Dates are shown as ddMMMyy (17Jan27) here, for compactness. The GeezerGeek apps use dd-mmm-yyyy.
 - Entry takes any common date format, in any order with the show and service. With no year, it is the next time that date comes.
 - No date means out now (Watch now). Any doubt about the date (TBA, `?`, a season, a month or year alone) means Waiting for news.
-- Confirm dates never trusts a foreign air date: imports (most PBS dramas) come back as not confirmed and stay as they are.
+- Confirm data (Confirm dates until v1.12.1) never trusts a foreign air date: imports (most PBS dramas) come back as not confirmed and stay as they are.
 - A show's `sure` is the date that was confirmed, green while it equals `when`; the server drops it when the date changes.
 - A show's `link` is its own page at the service. It is looked up when a show is added (`netlify/find.mjs`), and by
   Confirm dates for those without; paste one into the line under Edit to set it yourself. Only a whole, single match counts: no link is better than the wrong show. Without
@@ -40,6 +40,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
+- v1.12.1 (29-Dec-2026): Confirm dates is now Confirm data: it checks the languages too, for every show on the list
 - v1.12 (29-Dec-2026): a show not in English says its language in every section, Ger, or Ger+ where it is dubbed into English (ISO 639-2/B codes; the show itself says it in full); Language on a show puts it right; Shows you might like has foreign shows too, but only those dubbed into English
 - v1.11 (27-Dec-2026): Shows you might like looks back twelve months, not six
 - v1.10.5 (27-Dec-2026): PBS viewing history counts toward the suggestions

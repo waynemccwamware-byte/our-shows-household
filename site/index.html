@@ -84,7 +84,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 </style>
 </head>
 <body>
-<header hidden><h1>Our Shows</h1><div class="top"><button id="confirm">Confirm dates</button><button class="go" id="add">Add a show</button></div></header>
+<header hidden><h1>Our Shows</h1><div class="top"><button id="confirm">Confirm data</button><button class="go" id="add">Add a show</button></div></header>
 <main hidden>
   <div class="side">
     <section id="now"><h2>Watch now</h2><div></div></section>
@@ -93,7 +93,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon</h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.12<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.12.1<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -113,7 +113,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   <div class="acts"><a class="go" id="watch" target="_blank" rel="noopener"></a><button id="edit">Edit</button><button id="tongue">Language</button><button id="mark">Date is confirmed</button><button id="next">Wait for the next season</button><button id="remove">Remove</button><button class="shut">Close</button></div>
 </div></div>
 <div class="over" id="check" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="checkHead">
-  <h3 id="checkHead">Confirm dates</h3><p id="checkSay" aria-live="polite"></p><div class="moved" id="moved"></div><p id="unsure" class="from"></p>
+  <h3 id="checkHead">Confirm data</h3><p id="checkSay" aria-live="polite"></p><div class="moved" id="moved"></div><p id="unsure" class="from"></p>
   <div class="acts"><button class="go" id="update" hidden></button><button class="shut">Close</button></div>
   <p class="from">Dates from <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a></p>
 </div></div>
@@ -166,7 +166,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       if (w.title === 'The Land') return { is: 'same', service: 'Netflix' };
       return w.title === 'The Spot' ? { is: 'change', when: '2027-01-20' } : { is: w.service === 'PBS' || !w.when && !w.out ? 'unknown' : 'same' };
     }
-    if (DEMO && path === 'voice') return { voices: Object.fromEntries(demo.filter(w => w.title === 'Astrid' || w.title === 'Partners in Crime' || w.title === 'Slow Horses').map(w => [w.id, w.title === 'Astrid' ? { lang: 'French', how: 'sub' } : w.title === 'Slow Horses' ? { lang: 'Danish', how: 'dub' } : { lang: 'German', how: '' }])) };
+    if (DEMO && path.startsWith('voice')) return { voices: Object.fromEntries(demo.filter(w => w.title === 'Astrid' || w.title === 'Partners in Crime' || w.title === 'Slow Horses').map(w => [w.id, w.title === 'Astrid' ? { lang: 'French', how: 'sub' } : w.title === 'Slow Horses' ? { lang: 'Danish', how: 'dub' } : { lang: 'German', how: '' }])) };
     if (DEMO && path.startsWith('page')) return { link: '' };
     if (DEMO && path.startsWith('where')) return /river/i.test(path) ? { service: 'Netflix' } : /harbors/i.test(path) ? { fix: 'Harbor’s End', service: 'PBS', all: ['PBS'] } : /harbor/i.test(path) ? { why: 'none', near: [{ title: 'The Quiet Harbor', service: 'Netflix' }, { title: 'Harbour', service: '' }] } : { why: 'none' };
     if (DEMO) {   // nothing kept, nothing sent
@@ -219,7 +219,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     try {
       const o = await call('GET', 'voice'), was = JSON.stringify(voices);
       voices = o.voices || {};
-      if (JSON.stringify(voices) !== was && !document.querySelector('main').hidden && !open()) draw();
+      if (JSON.stringify(voices) !== was && !document.querySelector('main').hidden) draw();
       if (o.more && tries < 60) voiceSoon = setTimeout(() => hear(tries + 1), 2500);
     } catch (e) { voiceFor = ''; }
   }
@@ -459,6 +459,23 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   };
   $('add').onclick = () => write();
 
+  /** For Confirm data: every show's language looked at anew. Gives what is said differently now, or null if that didn't work. */
+  async function hearAll(mine) {
+    const all = list.slice(), was = new Map(all.map(w => [w.id, code(w)]));
+    clearTimeout(voiceSoon);
+    try {
+      for (let tries = 0; tries < 60; tries++) {
+        const o = await call('GET', 'voice?again');
+        if (mine !== checking) { voiceFor = ''; return null; }
+        voices = o.voices || {}; draw();
+        if (o.down) return null;
+        if (!o.more) break;
+        await rest(DEMO ? 40 : 1500);
+      }
+      return all.filter(w => code(w) !== was.get(w.id)).map(w => w.title + ' ' + (spoken(w) || 'in English'));
+    } catch (e) { return null; }
+  }
+
   // ---- confirm dates: one show at a time, for TVmaze's sake; nothing is saved until Update -----------------------------
   let checking = 0, moved = [];
   const rest = ms => new Promise(go => setTimeout(go, ms));
@@ -467,6 +484,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     cameFrom = document.activeElement;
     const mine = ++checking, g = Shows.sorted(list, today()), all = [...g.now, ...g.soon, ...g.waiting], unsure = [];
     let same = 0, down = 0;
+    const heard = all.length ? hearAll(mine) : null;
     moved = []; $('moved').replaceChildren(); $('unsure').textContent = ''; $('update').hidden = true;
     $('checkSay').textContent = all.length ? '' : 'Nothing on the list yet.';
     $('check').hidden = false; $('check').querySelector('.shut').focus();
@@ -519,6 +537,9 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     if (!all.length) return;
     if (down === 3 && !same && !moved.length) { $('checkSay').textContent = 'No answer. Try again in a while.'; return; }
     $('checkSay').textContent = many(same, 'date', 'dates') + ' confirmed, ' + (moved.length ? moved.length + ' to update' : 'nothing to update') + '.';
+    const tongues = await heard;
+    if (mine !== checking) return;
+    $('checkSay').textContent += tongues ? ' Languages checked' + (tongues.length ? ': ' + tongues.join('; ') : ', nothing new') + '.' : ' The languages couldn’t all be checked. Try again in a while.';
     if (unsure.length) $('unsure').textContent = 'Not listed with a US date, so left as they are: ' + unsure.map(w => w.title).join(', ') + '.';
     if (moved.length) { $('update').textContent = 'Update ' + (moved.some(m => m.service || m.name) ? many(moved.length, 'show', 'shows') : many(moved.length, 'date', 'dates')); $('update').hidden = false; $('update').focus(); }
   };
