@@ -56,10 +56,12 @@ section { background: var(--card); border-radius: var(--round); padding-bottom: 
 /* Four cards on one screen, two by two, each scrolling by itself: the TV, computers and iPads. fit() sets the heights. */
 .n { display: none; }
 @media (min-width: 740px) and (min-height: 500px) {
-  main { grid-template: "now soon" var(--r1, minmax(0, 1fr)) "waiting might" var(--r2, minmax(0, 1fr)) / minmax(0, 5fr) minmax(0, 7fr); height: calc(100vh - var(--top, 100px) - 24px); height: calc(100dvh - var(--top, 100px) - 24px); align-content: start; }
+  main { grid-template: "now soon" var(--r1, minmax(0, 1fr)) "waiting might" var(--r2, minmax(0, 1fr)) / minmax(0, 5fr) minmax(0, 7fr); height: calc(100vh - var(--top, 100px) - 42px); height: calc(100dvh - var(--top, 100px) - 42px - env(safe-area-inset-bottom)); align-content: start; }
   main.three { grid-template-areas: "now soon" "waiting soon"; }
   .side { display: contents; } #now { grid-area: now; } #soon { grid-area: soon; } #waiting { grid-area: waiting; } #might { grid-area: might; }
-  main section { display: flex; flex-direction: column; min-height: 0; align-self: stretch; } footer { padding-top: 28px; }
+  main section { display: flex; flex-direction: column; min-height: 0; align-self: stretch; }
+  footer, .tv footer { display: flex; flex-wrap: wrap; padding-top: 8px; line-height: 16px; } footer > div { white-space: nowrap; } #asOf:not([hidden]) + div::before { content: '\00a0· '; } /* one line on the screen; the TMDB notice is below it */
+  footer > .tmdb { flex: 0 0 100%; white-space: normal; margin-top: calc(26px + env(safe-area-inset-bottom)); }
   section > h2 { flex: none; } .n { display: inline; color: var(--t2); }
   section > div { overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .tv section > div { scrollbar-width: none; } .tv section > div::-webkit-scrollbar { display: none; }
@@ -106,7 +108,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon<span class="n"></span></h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.13<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.13.1<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
