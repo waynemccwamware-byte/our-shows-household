@@ -70,6 +70,9 @@ section { background: var(--card); border-radius: var(--round); padding-bottom: 
 .moved { display: grid; gap: 8px; } .tick { display: flex; gap: 10px; text-align: left; border-radius: 8px; padding: 2px 4px; margin: -2px -4px; } .tick::before { content: ''; flex: none; width: 1em; height: 1em; margin-top: .22em; border: 1.5px solid var(--t2); border-radius: 4px; line-height: 1em; text-align: center; font-size: .9em; } .tick[aria-checked=true]::before { content: '✓'; border-color: var(--amber); color: var(--amber); }
 .tick b { white-space: normal; overflow-wrap: anywhere; } .tick[aria-checked=false] b { text-decoration: line-through; color: var(--t2); }
 #names { display: grid; gap: 10px; } #names button { border: 1px solid var(--line); border-radius: 14px; padding: .6em 1em; text-align: left; overflow-wrap: anywhere; } #names span { color: var(--t2); }
+.sheet.wide { width: min(1100px, 100%); } .wide .from, .wide #maybeAbout { display: none; } #player { display: grid; gap: 10px; justify-items: center; } #player .acts { justify-self: start; } .tv #player .acts { display: none; }   /* a preview plays under the buttons, in the show's own window */
+#screen { position: relative; aspect-ratio: 16 / 9; width: 100%; background: #000; border-radius: 10px; overflow: hidden; } #screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@media (min-width: 900px) { #maybe .sheet.wide { grid-template-columns: auto 1fr; } #maybe .sheet.wide > * { grid-column: 1 / -1; } #maybe .sheet.wide > .acts { grid-column: 1; } #maybe .sheet.wide > .seen { grid-column: 2; } }
 .moved b { font-weight: 400; color: var(--amber); white-space: nowrap; }
 
 .over { position: fixed; inset: 0; background: rgb(0 0 0 / .62); display: grid; place-items: start center; padding: max(24px, env(safe-area-inset-top)) 16px 16px; overflow: auto; z-index: 2; }
@@ -86,7 +89,7 @@ section { background: var(--card); border-radius: var(--round); padding-bottom: 
 footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 .from { font-size: .8em; } .from a { color: inherit; } .tv .from a { text-decoration: none; }
 .acts { display: flex; flex-wrap: wrap; gap: 10px; }
-.acts button { border: 1px solid var(--line); border-radius: 999px; padding: .5em 1.1em; } .acts .go { border-color: transparent; } a.go { text-decoration: none; }
+.acts button { border: 1px solid var(--line); border-radius: 999px; padding: .5em 1.1em; } .acts .go { border-color: transparent; } a.go { text-decoration: none; } .acts a.peek { background: none; color: inherit; border: 1px solid var(--line); padding: .5em 1.1em; }
 .acts button:disabled { opacity: .45; cursor: default; }
 #say { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--t1); color: var(--page); border-radius: 999px; padding: .55em 1.2em; display: flex; gap: 14px; align-items: center; z-index: 3; max-width: calc(100vw - 32px); }
 #say button { text-decoration: underline; text-underline-offset: 3px; }
@@ -107,7 +110,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon<span class="n"></span></h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.14<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.15<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -124,7 +127,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 
 <div class="over" id="about" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aboutHead">
   <h3 id="aboutHead"></h3><p id="aboutSay"></p>
-  <div class="acts"><a class="go" id="watch" target="_blank" rel="noopener"></a><button id="edit">Edit</button><button id="tongue">Language</button><button id="mark">Date is confirmed</button><button id="next">Wait for the next season</button><button id="remove">Remove</button><button class="shut">Close</button></div>
+  <div class="acts"><a class="go" id="watch" target="_blank" rel="noopener"></a><a class="go peek" id="peek" target="_blank" rel="noopener" hidden>Watch preview</a><button id="edit">Edit</button><button id="tongue">Language</button><button id="mark">Date is confirmed</button><button id="next">Wait for the next season</button><button id="remove">Remove</button><button class="shut">Close</button></div>
 </div></div>
 <div class="over" id="check" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="checkHead">
   <h3 id="checkHead">Confirm data</h3><p id="checkSay" aria-live="polite"></p><div class="moved" id="moved"></div><p id="unsure" class="from"></p>
@@ -141,10 +144,11 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 </div></div>
 <div class="over" id="maybe" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="maybeHead">
   <h3 id="maybeHead"></h3><p id="maybeSay"></p><p id="maybeAbout"></p>
-  <div class="acts"><button class="go" id="want">Add to our list</button><button id="no">Not for us</button><button class="shut">Close</button></div>
+  <div class="acts"><button class="go" id="want">Add to our list</button><a class="go peek" id="peekMight" target="_blank" rel="noopener" hidden>Watch preview</a><button id="no">Not for us</button><button class="shut">Close</button></div>
   <div class="acts seen"><span>Watched it?</span><button id="up" aria-label="Thumbs up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V10l4.5-8c1.4.2 2.3 1.3 2 2.8L12.8 9H19a2 2 0 0 1 2 2.4l-1.5 8A2 2 0 0 1 17.5 21zM3 10h4v11H3z"/></svg></button><button id="down" class="down" aria-label="Thumbs down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V10l4.5-8c1.4.2 2.3 1.3 2 2.8L12.8 9H19a2 2 0 0 1 2 2.4l-1.5 8A2 2 0 0 1 17.5 21zM3 10h4v11H3z"/></svg></button></div>
   <p class="from">Series from <a href="https://www.tvmaze.com" target="_blank" rel="noopener">TVmaze</a>, movies from <a href="https://www.themoviedb.org" target="_blank" rel="noopener">TMDB</a></p>
 </div></div>
+<div id="player" hidden><div id="screen"></div><div class="acts"><a class="go peek" id="outside" target="_blank" rel="noopener">Open in YouTube</a></div></div>
 <div id="say" role="status" hidden><span></span><button hidden>Undo</button></div>
 
 <script src="parse.js"></script>
@@ -182,6 +186,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     }
     if (DEMO && path.startsWith('voice')) return { voices: Object.fromEntries(demo.filter(w => w.title === 'Astrid' || w.title === 'Partners in Crime' || w.title === 'Slow Horses').map(w => [w.id, w.title === 'Astrid' ? { lang: 'French', how: 'sub' } : w.title === 'Slow Horses' ? { lang: 'Danish', how: 'dub' } : { lang: 'German', how: '' }])) };
     if (DEMO && path.startsWith('page')) return { link: '' };
+    if (DEMO && path.startsWith('preview')) return { previews: { demo0: 'aqz-KE-bpKQ', demo2: 'aqz-KE-bpKQ', 1: 'aqz-KE-bpKQ' } };
     if (DEMO && path.startsWith('where')) return /river/i.test(path) ? { service: 'Netflix' } : /harbors/i.test(path) ? { fix: 'Harbor’s End', service: 'PBS', all: ['PBS'] } : /harbor/i.test(path) ? { why: 'none', near: [{ title: 'The Quiet Harbor', service: 'Netflix' }, { title: 'Harbour', service: '' }] } : { why: 'none' };
     if (DEMO) {   // nothing kept, nothing sent
       const id = path.split('/')[1];
@@ -204,7 +209,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       const news = JSON.stringify(got) !== JSON.stringify(list) || $('door').hidden === false || document.querySelector('main').hidden;
       list = got; $('door').hidden = true;
       if (news) draw();
-      hear();
+      hear(); seekPreviews();
       if (Date.now() - mightAt > 6 * 3600e3) look();
     } catch (e) {
       if (e.status === 401) door(e.why === 'new');
@@ -237,6 +242,77 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       if (o.more && tries < 60) voiceSoon = setTimeout(() => hear(tries + 1), 2500);
     } catch (e) { voiceFor = ''; }
   }
+  // ---- previews: a trailer at YouTube, for those that have one -----------------------------------------------------------
+  let films = {}, filmsOut = [], filmSoon, filmFor = '';
+  /** Asked again only when a show on the list or a suggestion is another. One that is open keeps the buttons it has. */
+  async function seekPreviews(tries = 0) {
+    const ids = might.map(p => p.id), key = JSON.stringify([list.map(w => [w.id, w.title, w.service, w.when]).sort(), ids]);
+    if (!tries && key === filmFor) return;
+    filmFor = key; clearTimeout(filmSoon);
+    try {
+      const o = await call('GET', 'preview' + (ids.length ? '?might=' + ids.join(',') : ''));
+      if (filmFor !== key) return;   // the list is another by now, and that was asked about
+      films = o.previews || {}; filmsOut = o.out || [];
+      if (o.more && tries < 60) filmSoon = setTimeout(() => seekPreviews(tries + 1), 1500);
+    } catch (e) { if (filmFor === key) filmFor = ''; }
+  }
+  /** Its button, there only when it has one. On the TV's home screen it waits, like Watch, until that can open YouTube (?opens). */
+  function peek(a, id) {
+    const key = (!TV || ask.has('opens')) && films[id];
+    a.hidden = !key;
+    if (key) { a.href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(key); a.target = TV ? '' : '_blank'; a.onclick = e => { if (filmsOut.includes(id) || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); play(key, a); }; }
+    return !!key;
+  }
+  /** Under the buttons of the show's own window, which grows for it: they stay, to act on the show meanwhile. YouTube's player says how it goes by messages. */
+  const TUBE = 'https://www.youtube-nocookie.com';
+  let frame = null, filmFrom = null, playing = false, filmLate, hello;
+  const tell = (func, args = []) => frame && frame.contentWindow && frame.contentWindow.postMessage(JSON.stringify({ event: 'command', func, args, id: 1, channel: 'widget' }), TUBE);
+  /** What its button says: with the remote it is Pause and Play, and Back closes; elsewhere the player has its own. */
+  const named = () => { if (filmFrom) filmFrom.textContent = !frame ? 'Watch preview' : !TV ? 'Close preview' : playing === false ? 'Play' : 'Pause'; };
+  /** As big as leaves the whole window on the screen. */
+  function fitFilm() {
+    if (!frame) return;
+    const s = $('screen'), sheet = s.closest('.sheet'), over = getComputedStyle(sheet.parentElement);
+    s.style.width = '0';
+    const room = innerHeight - sheet.offsetHeight - parseFloat(over.paddingTop) - parseFloat(over.paddingBottom);
+    s.style.width = 'min(100%, ' + Math.max(240, Math.floor(room * 16 / 9)) + 'px)';
+  }
+  addEventListener('resize', fitFilm);
+  function play(key, from) {
+    if (frame) { if (TV) tell(playing ? 'pauseVideo' : 'playVideo'); else filmShut(); return; }
+    filmFrom = from; playing = null;
+    $('outside').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(key); $('outside').target = TV ? '' : '_blank';
+    frame = document.createElement('iframe');
+    frame.title = 'Preview'; frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';   // the player won't start without knowing the site
+    frame.src = TUBE + '/embed/' + encodeURIComponent(key) + '?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    from.closest('.sheet').append($('player'));   // before the frame is in it: moved, it would start again
+    $('screen').replaceChildren(frame);
+    const mine = frame;
+    hello = setInterval(() => { if (frame !== mine || !mine.contentWindow) return; mine.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' }), TUBE); }, 400);
+    if (TV) filmLate = setTimeout(outside, 12e3);   // the remote can't reach the player's own button: if it hasn't begun, the YouTube app has it
+    const sheet = from.closest('.sheet');
+    sheet.classList.add('wide'); $('player').hidden = false; named(); fitFilm(); from.focus();
+  }
+  function filmShut() {
+    if (!frame) return;
+    clearInterval(hello); clearTimeout(filmLate);
+    frame = null; $('screen').replaceChildren(); $('player').hidden = true; $('player').closest('.sheet').classList.remove('wide');
+    named();
+    const at = document.activeElement;
+    if (!open() || !open().contains(at) || at === $('outside')) filmFrom.focus();   // else the ring stays where it is
+  }
+  const outside = () => { if (!frame) return; const url = $('outside').href; filmShut(); location.href = url; };
+  addEventListener('message', e => {
+    if (e.origin !== TUBE || !frame || e.source !== frame.contentWindow) return;
+    let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+    if (m.event === 'onReady' || m.event === 'initialDelivery') { clearInterval(hello); tell('addEventListener', ['onStateChange']); tell('addEventListener', ['onError']); }
+    if (m.event === 'onError') { clearTimeout(filmLate); if (TV) outside(); return; }   // elsewhere the player says so itself, and the link is under it
+    const at = m.event === 'onStateChange' ? m.info : m.info && m.info.playerState;
+    if (at === 0) return filmShut();   // it is over
+    if (at === 1 || at === 2) { playing = at === 1; clearTimeout(filmLate); named(); }
+  });
+  $('outside').addEventListener('click', () => { if (!TV) tell('pauseVideo'); });
   // ---- shows you might like: the site looks them up, a part at a time when it has been a while -------------------------
   let might = [], fetched = 0, mightAt = 0, mightSoon, asking = false, none = 'Looking…', acted = false;   // acted: one was taken off, so the list only gets shorter until they come in again
   async function look(tries = 0) {
@@ -246,7 +322,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     try {
       const o = await call('GET', 'might'), was = JSON.stringify(might);
       fetched = o.at || 0; asOf();
-      if (!acted && JSON.stringify(o.picks) !== was) { might = o.picks; if (!document.querySelector('main').hidden && !open()) draw(); }
+      if (!acted && JSON.stringify(o.picks) !== was) { might = o.picks; seekPreviews(); if (!document.querySelector('main').hidden && !open()) draw(); }
       if (o.more && tries < 50) mightSoon = setTimeout(() => look(tries + 1), 11e3); else none = 'Nothing new that fits just now';
     } catch (e) { none = 'They didn’t come this time'; /* the list is what matters: these can wait for the next look */ } finally { asking = false; empty(); }
   }
@@ -270,7 +346,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     cameFrom = document.activeElement; picked = p;
     $('maybeHead').textContent = p.title;
     $('maybeSay').textContent = [p.service, spoken(p), kind(p), Shows.short(p.since), p.genres.join(', ')].filter(Boolean).join(' · ');
-    $('maybeAbout').textContent = p.about; $('maybeAbout').hidden = !p.about;
+    $('maybeAbout').textContent = p.about; $('maybeAbout').hidden = !p.about; peek($('peekMight'), p.id);
     $('maybe').hidden = false; $('want').focus();
   }
   $('want').onclick = async () => {
@@ -305,7 +381,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       draw(w.id);
       if (e.status === 401) door(e.why === 'new'); else say(e.why === 'full' ? 'The list is full.' : 'Not saved. Check the connection.');
     } finally { busy--; }
-    if (!gone) hear();
+    if (!gone) { hear(); seekPreviews(); }
     if (!gone && !w.link) seek(w.id);
   }
   /** A show saved without its own page: the site looks for it, and Watch goes there from then on. Nothing is said if it isn't found. */
@@ -444,6 +520,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   // ---- the sheets ---------------------------------------------------------------------------------------------------
   const open = () => ['door', 'write', 'about', 'maybe', 'meant', 'check', 'voice'].map($).find(e => !e.hidden);
   function shut() {
+    filmShut();
     if (hearing) hearing.abort();
     checking++;
     $('write').hidden = $('about').hidden = $('maybe').hidden = $('meant').hidden = $('check').hidden = $('voice').hidden = true;
@@ -451,6 +528,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   }
   function door(isNew) {
     if (!$('door').hidden) return;
+    filmShut();
     checking++;
     $('write').hidden = $('about').hidden = $('maybe').hidden = $('meant').hidden = $('check').hidden = $('voice').hidden = true;
     doorNew = isNew; list = []; might = []; mightAt = fetched = 0; acted = false; asOf();
@@ -472,6 +550,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   };
 
   function write(w) {
+    filmShut();
     if ($('about').hidden) cameFrom = document.activeElement;
     picked = w || null;
     $('about').hidden = true; $('write').hidden = false;
@@ -615,10 +694,12 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     const at = k !== 'soon' && (!TV || ask.has('opens')) && Shows.watch(w);
     $('watch').hidden = !at;
     if (at) { $('watch').href = at.url; $('watch').textContent = at.say; $('watch').target = TV ? '' : '_blank'; }
-    $('about').hidden = false; (at ? $('watch') : $('edit')).focus();
+    const film = peek($('peek'), w.id);
+    $('about').hidden = false; (at ? $('watch') : film ? $('peek') : $('edit')).focus();
   }
   $('edit').onclick = () => write(picked);
   $('tongue').onclick = () => {
+    filmShut();
     const w = picked, v = voices[w.id] || {};
     $('about').hidden = true;
     $('voiceHead').textContent = w.title;
@@ -720,7 +801,8 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   });
   addEventListener('pointerdown', () => { arrows = false; usedAt = Date.now(); });
   /** Back on the remote: true when something was open here and is closed now. */
-  window.tvBack = () => { if (open() && $('door').hidden) { shut(); return true; }
+  window.tvBack = () => { if (frame) { filmShut(); return true; }
+    if (open() && $('door').hidden) { shut(); return true; }
     if (TV && scrollY > 0) { focus($("add")); scrollTo(0, 0); return true; }   // up to the top first
     return false; };
 
