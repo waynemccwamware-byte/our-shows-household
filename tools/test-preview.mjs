@@ -1,5 +1,5 @@
 // Made-up shows: which video is a show's preview, and which show is meant.
-import { onto, previews, seasonOf, theirs } from '../netlify/preview.mjs';
+import { onto, previews, same, seasonOf, theirs } from '../netlify/preview.mjs';
 let bad = 0, n = 0;
 const is = (what, got, want) => { n++; if (JSON.stringify(got) !== JSON.stringify(want)) { bad++; console.log('MISS', what, '->', JSON.stringify(got), 'not', JSON.stringify(want)); } };
 const vid = (c, type, official, more) => ({ key: c.repeat(11), site: 'YouTube', type, official, iso_639_1: 'en', published_at: '2026-01-01', name: 'x', ...more }), first = v => (previews(v)[0] || { key: '' }).key.slice(0, 1);
@@ -24,6 +24,13 @@ is('still to come, by its day', it({ service: 'PBS', when: '2027-02-15' }, [film
 is('a new season', it({ service: 'HBO', when: '2027-01-07' }, [tv(1, '2025-01-09', 'HBO', 900, { seasons: [{ season_number: 3, air_date: '2027-01-07' }] })]), 1);
 is('the only one, elsewhere', it({ service: 'PBS' }, [tv(1, '2019-01-01', 'BBC One')]), 1); is('hardly known, elsewhere', it({ service: 'PBS' }, [tv(1, '2019-01-01', 'BBC One', 2)]), undefined);
 is('none', it({}, []), undefined);
+is('no credits', first([vid('a', 'Trailer', true, { name: 'Funding Credits Compilation' })]), '');
+is('a Spanish one marked English comes last', first([vid('a', 'Trailer', true, { name: 'Temporada 2' }), vid('b', 'Teaser', false)]), 'b');
+is('and', same('All Creatures Great & Small') === same('All Creatures Great and Small'), true); is('initials', same('R.F.D.S.'), 'rfds'); is('the same without', same('RFDS'), 'rfds'); is('one initial', same('S. Holmes'), 's holmes'); is('Mr.', same('Mr. Bates'), 'mr bates');
+is('one that is over is not still to come', it({ service: 'PBS', when: '2027-01-17' }, [tv(1, '1978-01-08', 'PBS', 90, { status: 'Ended' })]), undefined);
+is('but its remake is', it({ service: 'PBS', when: '2027-01-17' }, [tv(1, '1978-01-08', 'PBS', 90, { status: 'Ended' }), tv(2, '2020-09-01', 'PBS', 200, { status: 'Returning Series' })]), 2);
+is('new at home, later here', it({ service: 'PBS', when: '2027-01-17' }, [tv(1, '2025-07-16', 'U&Alibi', 9, { status: 'Returning Series' })]), 1);
+is('two known, one of our time', it({ service: 'PBS' }, [tv(1, '1972-09-13', 'ITV1', 20), tv(2, '2020-04-26', 'ITV1', 90)]), 2);
 const years = { seasons: [{ season_number: 0, air_date: '2027-01-07' }, { season_number: 1, air_date: '2025-01-09' }, { season_number: 2, air_date: '2026-01-08' }] };
 is('a season by its day', seasonOf(years, '2026-01-10'), 2); is('of no season', seasonOf(years, '2027-01-07'), 0); is('no day', seasonOf(years, ''), 0);
 console.log(n, 'cases', bad, 'misses');

@@ -5,13 +5,15 @@ import { ask as tmdb, AT } from './movies.mjs';
  * A show's trailer, or its teaser: a YouTube video that TMDB lists for it. Only for a show that is surely the one on the list: no
  * preview is better than another show's. Plain rules first, so tools/test-preview.mjs can try them.
  */
-const NEWISH = 400, NEARBY = 60, KNOWN_BY = 15, TIMES = 10;   // days, days, votes, times the votes
+const NEWISH = 400, LATE_HERE = 800, REMADE = 3650, NEARBY = 60, KNOWN_BY = 15, TIMES = 10;   // days: new, over here later than at home, a remake, near a date; votes; times the votes
 const gap = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
-const NOT_IT = /audio descri|sign language|\bASL\b|recap/i;
+const NOT_IT = /audio descri|sign language|\bASL\b|recap|credits|compilation/i, FOREIGN = /temporada|subtitulad|doblad|bande.annonce|saison|staffel|stagione|legendado/i;   // some of these are marked as English
+/** A name to compare: "&" is "and", and R.F.D.S. is RFDS. */
+export const same = t => plain(String(t || '').replace(/&/g, ' and ').replace(/\b(\p{L})\.(?=\p{L}\b)/gu, '$1').replace(/\b(\p{Lu}{2,})\./gu, '$1 '));
 
 /** The videos to try, best first: in English before another language, a trailer before a teaser, an official one before others, then the newest. */
 export function previews(videos) {
-  const worth = v => (v.iso_639_1 === 'en' ? 4 : 0) + (v.type === 'Trailer' ? 2 : 0) + (v.official ? 1 : 0);
+  const worth = v => (v.iso_639_1 === 'en' && !FOREIGN.test(v.name || '') ? 4 : 0) + (v.type === 'Trailer' ? 2 : 0) + (v.official ? 1 : 0);
   return (videos || []).filter(v => v.site === 'YouTube' && /^[\w-]{11}$/.test(v.key) && (v.type === 'Trailer' || v.type === 'Teaser') && !NOT_IT.test(v.name || ''))
     .sort((a, b) => worth(b) - worth(a) || String(b.published_at).localeCompare(String(a.published_at)));
 }
@@ -31,15 +33,17 @@ export function seasonOf(d, when) {
 
 /** Of the shows of that very name ({@code all}: TMDB's details), the one on the list, or null. */
 export function theirs(w, all, today) {
+  if (w.when > today) all = all.filter(d => d.status !== 'Ended' && d.status !== 'Canceled' && !(d.type === 'movie' && since(d) && gap(since(d), w.when) > NEWISH));   // one that is still to come isn't one that is over
   const lone = some => (some.length === 1 ? some[0] : null), votes = d => d.vote_count || 0;
   const timely = d => !!since(d) && (gap(since(d), w.when) <= NEARBY || seasonOf(d, w.when) > 0);
+  const remade = d => d.type === 'tv' && !!since(d) && gap(since(d), today) <= REMADE;   // of two of a name, the one of our time
   const most = some => { const s = [...some].sort((a, b) => votes(b) - votes(a)); return s.length > 1 && votes(s[0]) >= KNOWN_BY && votes(s[0]) >= TIMES * Math.max(1, votes(s[1])) ? s[0] : null; };
   const here = all.filter(d => w.service && onto(d).includes(w.service));
   if (w.when && all.some(timely)) return lone(here.filter(timely)) || lone(all.filter(timely));
-  if (here.length) return lone(here) || lone(here.filter(d => since(d) && (since(d) > today || gap(since(d), today) <= NEWISH))) || most(here);
-  if (w.when > today) return null;   // still to come, and none is known to be
+  if (here.length) return lone(here) || lone(here.filter(d => since(d) && (since(d) > today || gap(since(d), today) <= NEWISH))) || most(here) || lone(here.filter(remade));
+  if (w.when > today) return lone(all.filter(d => d.type === 'tv' && since(d) && gap(since(d), today) <= LATE_HERE));   // new at home, and still to come here
   const known = all.filter(d => votes(d) >= KNOWN_BY);
-  return all.length === 1 ? lone(known) : most(all);
+  return all.length === 1 ? lone(known) : most(all) || lone(known.filter(remade));
 }
 
 const MORE = { append_to_response: 'videos,watch/providers', include_video_language: 'en,null,fr,de,es,it,da,sv,no,tr,ko,ja' };
@@ -62,8 +66,8 @@ export async function preview(w, today) {
       if (hit) d = await details('tv', hit.id);
     }
     if (!d) {
-      const name = plain(w.title), found = ((await tmdb('search/multi', { query: w.title, include_adult: false })).results || [])
-        .filter(r => (w.season ? r.media_type === 'tv' : r.media_type === 'tv' || r.media_type === 'movie') && [r.name, r.title, r.original_name, r.original_title].some(t => t && plain(t) === name)).slice(0, 6);
+      const name = same(w.title), found = ((await tmdb('search/multi', { query: w.title, include_adult: false })).results || [])
+        .filter(r => (w.season ? r.media_type === 'tv' : r.media_type === 'tv' || r.media_type === 'movie') && [r.name, r.title, r.original_name, r.original_title].some(t => t && same(t) === name)).slice(0, 6);
       d = theirs(w, await Promise.all(found.map(r => details(r.media_type, r.id))), today);
     }
   }
