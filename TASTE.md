@@ -25,6 +25,7 @@ up or down given on suggestions, now and in future.
 
 - For: a thumbs up most (two thumbs more), then a series that passes the rule, then a movie. Recent years count more.
 - Against: a thumbs down, and a series dropped after an episode or two. A thumbs down on a series they watched at length counts neither way.
+- Thumbs down given in this app can take away at most half of their liking for a kind of show, however many there are (29 Dec 2026). Without that, some twenty on dramas left no suggestions.
 - Already seen, liked or not: not suggested again.
 - **The list and the thumbs given in this app count for more than any service's record.** Future thumbs keep doing so.
 
