@@ -4,7 +4,7 @@ import { preview } from '../preview.mjs';
 
 /**
  * GET /api/preview?might=m12,34: the YouTube video that is a preview of each show on the list, and of those suggestions, for those that
- * have one: {previews: {id: key}} (preview.mjs). What was learnt is kept a month, or three days where there was none, since one that is
+ * have one: {previews: {id: key}, out: [ids of those that play only at YouTube]} (preview.mjs). What was learnt is kept a month, or three days where there was none, since one that is
  * to come gets its trailer late. A few are asked at a time; `more`: ask again. ?why says what each is of.
  */
 const KEPT = 'preview/list', AT_ONCE = 5, OLD = 30 * 864e5, NONE = 3 * 864e5;
@@ -24,9 +24,9 @@ export default async (req, context) => {
   const got = await Promise.allSettled(some.map(async w => { kept[key(w)] = { ...(await preview(w, today)), at: now }; })), bad = got.filter(g => g.status === 'rejected');
   if (bad.length) console.log('preview: ' + bad[0].reason.message);
   if (got.length > bad.length) await s.setJSON(KEPT, kept);
-  const previews = {}, why = url.searchParams.has('why') ? [] : undefined;
-  for (const w of [...list, ...picks]) { const k = kept[key(w)]; if (k && k.key) previews[w.id] = k.key; if (why) why.push([w.title, w.service, w.when, '->', k ? k.of || 'not found' : 'not asked'].join(' | ')); }
-  return answer({ previews, why, more: !bad.length && due.length > some.length });
+  const previews = {}, out = [], why = url.searchParams.has('why') ? [] : undefined;
+  for (const w of [...list, ...picks]) { const k = kept[key(w)]; if (k && k.key) { previews[w.id] = k.key; if (k.out) out.push(w.id); } if (why) why.push([w.title, w.service, w.when, '->', k ? k.of || 'not found' : 'not asked'].join(' | ')); }
+  return answer({ previews, out, why, more: !bad.length && due.length > some.length });
 };
 
 export const config = { path: '/api/preview', method: 'GET' };

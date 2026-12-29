@@ -45,13 +45,13 @@ export function theirs(w, all, today) {
 const MORE = { append_to_response: 'videos,watch/providers', include_video_language: 'en,null,fr,de,es,it,da,sv,no,tr,ko,ja' };
 const details = async (type, id) => ({ ...(await tmdb(type + '/' + id, MORE)), type });
 
-/** YouTube still has it: it answers 404 or 400 for one that was taken down. */
-async function alive(key) {
+/** 'gone', where YouTube has taken it down (404 or 400); 'out', where it plays only at YouTube (401 or 403); else ''. */
+async function state(key) {
   const r = await fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + key), { signal: AbortSignal.timeout(5000) }).catch(() => null);
-  return !r || (r.status !== 404 && r.status !== 400);
+  return !r ? '' : r.status === 404 || r.status === 400 ? 'gone' : r.status === 401 || r.status === 403 ? 'out' : '';
 }
 
-/** {key, of}: the video's id at YouTube, and what it is of; key '' where there is none. {@code w}: one on the list, or a suggestion ({@code id}, {@code season}). Throws when TMDB is away. */
+/** {key, out, of}: the video's id at YouTube, whether it plays only there, and what it is of; key '' where there is none. {@code w}: one on the list, or a suggestion ({@code id}, {@code season}). Throws when TMDB is away. */
 export async function preview(w, today) {
   let d = null;
   if (w.movie) d = await details('movie', String(w.id).slice(1));
@@ -70,6 +70,9 @@ export async function preview(w, today) {
   if (!d) return { key: '', of: '' };
   const n = d.type === 'tv' ? w.season || seasonOf(d, w.when) || (w.when > today && d.next_episode_to_air ? d.next_episode_to_air.season_number : 0) : 0;
   const its = n > 0 ? (await tmdb('tv/' + d.id + '/season/' + n + '/videos', { include_video_language: MORE.include_video_language }).catch(() => ({}))).results : [];
-  for (const v of [...previews(its), ...previews((d.videos || {}).results)].slice(0, 4)) if (await alive(v.key)) return { key: v.key, of: [d.name || d.title, since(d).slice(0, 4), n && (its || []).includes(v) ? 'season ' + n : '', v.type, v.name].filter(Boolean).join(' | ') };
+  for (const [some, what] of [[its, 'season ' + n], [(d.videos || {}).results, '']]) {   // its season's before any other; of those, one that plays here before one that doesn't
+    const three = await Promise.all(previews(some).slice(0, 3).map(async v => ({ v, is: await state(v.key) }))), got = three.find(x => !x.is) || three.find(x => x.is === 'out');
+    if (got) return { key: got.v.key, ...(got.is && { out: true }), of: [d.name || d.title, since(d).slice(0, 4), what, got.v.type, got.v.name, got.is].filter(Boolean).join(' | ') };
+  }
   return { key: '', of: [d.name || d.title, since(d).slice(0, 4), 'no video'].join(' | ') };
 }
