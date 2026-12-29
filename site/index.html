@@ -51,7 +51,7 @@ section { background: var(--card); border-radius: var(--round); padding-bottom: 
   .side { display: grid; gap: var(--gap); align-self: start; }
 }
 @media (max-width: 819px) { .side { display: contents; } #now { order: 1; } #soon { order: 2; } #waiting { order: 3; } #might { order: 4; } }
-@media (max-width: 460px) { .row { gap: 10px; } header { gap: 8px; } h1 { font-size: 1.4em; white-space: nowrap; } .top { gap: 6px; } .top button { font-size: .85em; padding: .6em .85em; } }
+@media (max-width: 460px) { .row { gap: 10px; } .row > .s { white-space: normal; text-align: right; max-width: 48%; } header { gap: 8px; } h1 { font-size: 1.4em; white-space: nowrap; } .top { gap: 6px; } .top button { font-size: .85em; padding: .6em .85em; } }
 @media (max-width: 380px) { h1 { font-size: 1.25em; } .top button { font-size: .8em; padding: .65em .7em; } }
 .moved { display: grid; gap: 8px; } .tick { display: flex; gap: 10px; text-align: left; border-radius: 8px; padding: 2px 4px; margin: -2px -4px; } .tick::before { content: ''; flex: none; width: 1em; height: 1em; margin-top: .22em; border: 1.5px solid var(--t2); border-radius: 4px; line-height: 1em; text-align: center; font-size: .9em; } .tick[aria-checked=true]::before { content: '✓'; border-color: var(--amber); color: var(--amber); }
 .tick b { white-space: normal; overflow-wrap: anywhere; } .tick[aria-checked=false] b { text-decoration: line-through; color: var(--t2); }
@@ -352,7 +352,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
         const b = document.createElement('button');
         b.className = 'row'; b.dataset.id = w.id;
         if (k === 'soon') { b.append(el('d', Shows.short(w.when))); b.classList.toggle('near', daysTo(w.when) <= 7); b.classList.toggle('sure', w.sure === w.when); }
-        b.append(el('t', w.title), el('s', [k === 'waiting' ? w.note : '', w.service, spoken(w)].filter(Boolean).join(' · ')));
+        b.append(el('t', w.title), el('s', [k === 'waiting' ? w.note : '', w.service, spoken(w)].filter(Boolean).map(x => x.replaceAll(' ', '\u00a0')).join('\u00a0· ')));
         b.onclick = () => about(w);
         return b;
       }) : [Object.assign(el('none', none[k]), { style: 'display:block' })]));
