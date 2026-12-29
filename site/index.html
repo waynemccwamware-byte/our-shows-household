@@ -53,6 +53,19 @@ section { background: var(--card); border-radius: var(--round); padding-bottom: 
 @media (max-width: 819px) { .side { display: contents; } #now { order: 1; } #soon { order: 2; } #waiting { order: 3; } #might { order: 4; } }
 @media (max-width: 460px) { .row { gap: 10px; } .row > .s { white-space: normal; text-align: right; max-width: 48%; } header { gap: 8px; } h1 { font-size: 1.4em; white-space: nowrap; } .top { gap: 6px; } .top button { font-size: .85em; padding: .6em .85em; } }
 @media (max-width: 380px) { h1 { font-size: 1.25em; } .top button { font-size: .8em; padding: .65em .7em; } }
+/* Four cards on one screen, two by two, each scrolling by itself: the TV, computers and iPads. fit() sets the heights. */
+.n { display: none; }
+@media (min-width: 740px) and (min-height: 500px) {
+  main { grid-template: "now soon" var(--r1, minmax(0, 1fr)) "waiting might" var(--r2, minmax(0, 1fr)) / minmax(0, 5fr) minmax(0, 7fr); height: calc(100vh - var(--top, 100px) - 24px); height: calc(100dvh - var(--top, 100px) - 24px); align-content: start; }
+  main.three { grid-template-areas: "now soon" "waiting soon"; }
+  .side { display: contents; } #now { grid-area: now; } #soon { grid-area: soon; } #waiting { grid-area: waiting; } #might { grid-area: might; }
+  main section { display: flex; flex-direction: column; min-height: 0; align-self: stretch; } footer { padding-top: 28px; }
+  section > h2 { flex: none; } .n { display: inline; color: var(--t2); }
+  section > div { overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .tv section > div { scrollbar-width: none; } .tv section > div::-webkit-scrollbar { display: none; }
+  section > div.below { -webkit-mask-image: linear-gradient(#000 calc(100% - 26px), #0003); mask-image: linear-gradient(#000 calc(100% - 26px), #0003); }
+  section .row:focus-visible, section .thumb:focus-visible, .tv section .row:focus, .tv section .thumb:focus { outline-offset: -3px; }
+}
 .moved { display: grid; gap: 8px; } .tick { display: flex; gap: 10px; text-align: left; border-radius: 8px; padding: 2px 4px; margin: -2px -4px; } .tick::before { content: ''; flex: none; width: 1em; height: 1em; margin-top: .22em; border: 1.5px solid var(--t2); border-radius: 4px; line-height: 1em; text-align: center; font-size: .9em; } .tick[aria-checked=true]::before { content: '✓'; border-color: var(--amber); color: var(--amber); }
 .tick b { white-space: normal; overflow-wrap: anywhere; } .tick[aria-checked=false] b { text-decoration: line-through; color: var(--t2); }
 #names { display: grid; gap: 10px; } #names button { border: 1px solid var(--line); border-radius: 14px; padding: .6em 1em; text-align: left; overflow-wrap: anywhere; } #names span { color: var(--t2); }
@@ -87,13 +100,13 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 <header hidden><h1>Our Shows</h1><div class="top"><button id="confirm">Confirm data</button><button class="go" id="add">Add a show</button></div></header>
 <main hidden>
   <div class="side">
-    <section id="now"><h2>Watch now</h2><div></div></section>
-    <section id="waiting"><h2>Waiting for news</h2><div></div></section>
-    <section id="might" hidden><h2 class="tune">Shows you might like<a id="tune" href="help.html">Make these fit your taste</a></h2><div></div></section>
+    <section id="now"><h2>Watch now<span class="n"></span></h2><div></div></section>
+    <section id="waiting"><h2>Waiting for news<span class="n"></span></h2><div></div></section>
+    <section id="might" hidden><h2 class="tune"><span>Shows you might like<span class="n"></span></span><a id="tune" href="help.html">Make these fit your taste</a></h2><div></div></section>
   </div>
-  <section id="soon"><h2>Coming soon</h2><div></div></section>
+  <section id="soon"><h2>Coming soon<span class="n"></span></h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.12.1<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.13<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -381,9 +394,44 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       return line;
     }));
     document.querySelector('main').hidden = document.querySelector('header').hidden = false;
+    for (const [k, many] of [['now', g.now], ['soon', g.soon], ['waiting', g.waiting], ['might', might]]) $(k).querySelector('.n').textContent = many.length ? ' · ' + many.length : '';
+    fit();
     if (!open()) focus(id && document.querySelector('[data-id="' + CSS.escape(id) + '"]') || (TV && document.activeElement === document.body && $('add')));
   }
-  function focus(e) { if (e) { e.focus({ preventScroll: true }); if (TV || arrows) e.scrollIntoView({ block: 'center' }); else e.scrollIntoView({ block: 'nearest' }); } }
+  // ---- four cards on one screen: the heights, and what is still below ---------------------------------------------------
+  const four = matchMedia('(min-width: 740px) and (min-height: 500px)'), lists = ['now', 'soon', 'waiting', 'might'].map(id => $(id).lastElementChild);
+  const edge = l => l.classList.toggle('below', four.matches && l.scrollHeight - l.clientHeight - l.scrollTop > 4);
+  /** Two equal rows; one whose cards need less leaves the rest to the other. */
+  function fit() {
+    const main = document.querySelector('main'), s = main.style;
+    if (main.hidden) return;
+    main.classList.toggle('three', $('might').hidden);
+    if (four.matches) {
+      s.setProperty('--top', main.offsetTop + 'px');
+      const need = id => ($(id).hidden ? 0 : $(id).firstElementChild.offsetHeight + $(id).lastElementChild.scrollHeight + 8), gap = parseFloat(getComputedStyle(main).rowGap) || 0;
+      s.removeProperty('--r1'); s.removeProperty('--r2');
+      lists.forEach(l => { l.style.height = '0'; });   // else a card says it needs what it has
+      const all = main.clientHeight - gap, half = all / 2, alone = $('might').hidden, soon = need('soon');
+      const one = alone ? need('now') : Math.max(need('now'), soon), two = alone ? Math.max(need('waiting'), soon - gap - one) : Math.max(need('waiting'), need('might'));
+      lists.forEach(l => { l.style.height = ''; });
+      const [a, b] = one + two <= all ? [one, two] : one < half ? [one, all - one] : two < half ? [all - two, two] : [half, half];
+      s.setProperty('--r1', a + 'px'); s.setProperty('--r2', b + 'px');
+    }
+    lists.forEach(edge);
+  }
+  lists.forEach(l => l.addEventListener('scroll', () => edge(l), { passive: true }));
+  addEventListener('resize', fit);
+  if (document.fonts) document.fonts.ready.then(fit);
+  function focus(e) {
+    const l = e && four.matches && lists.find(x => x.contains(e));
+    if (l) {   // its card moves, not the page
+      e.focus({ preventScroll: true });
+      const a = (e.closest('.pick') || e).getBoundingClientRect(), b = l.getBoundingClientRect();
+      if (TV || arrows) { l.scrollTop += (a.top + a.bottom - b.top - b.bottom) / 2; scrollTo(0, 0); }
+      else if (a.top < b.top) l.scrollTop -= b.top - a.top; else if (a.bottom > b.bottom) l.scrollTop += a.bottom - b.bottom;
+      return;
+    }
+    if (e) { e.focus({ preventScroll: true }); if (TV || arrows) e.scrollIntoView({ block: 'center' }); else e.scrollIntoView({ block: 'nearest' }); } }
   let hush;
   function say(text, undo) {
     const [s, b] = $('say').children;
@@ -602,10 +650,41 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 
   // ---- the remote's ring, and the arrow keys --------------------------------------------------------------------------
   let arrows = false;
+  /** Where to from here, with four cards: along its own list first, then the card beside, above or below, at the row nearest by eye. */
+  const NEXT = { now: { ArrowDown: ['waiting', 'might'], ArrowRight: ['soon', 'might'] }, soon: { ArrowDown: ['might', 'waiting'], ArrowLeft: ['now', 'waiting'] },
+    waiting: { ArrowUp: ['now', 'soon'], ArrowRight: ['might', 'soon'] }, might: { ArrowUp: ['soon', 'now'], ArrowLeft: ['waiting', 'now'] } };
+  function near(ids, y) {
+    for (const id of ids) {
+      if ($(id).hidden) continue;
+      const box = $(id).lastElementChild.getBoundingClientRect(), mid = e => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; };
+      const seen = Array.from($(id).querySelectorAll('.row')).filter(e => mid(e) > box.top && mid(e) < box.bottom).sort((a, b) => Math.abs(mid(a) - y) - Math.abs(mid(b) - y));
+      if (seen.length) return seen[0];
+    }
+    return null;
+  }
+  function step(from, key) {
+    const r = from.getBoundingClientRect(), y = (r.top + r.bottom) / 2, card = from.closest('main section'), undo = $('say').hidden || $('say').lastElementChild.hidden ? null : $('say').lastElementChild;
+    if (from.closest('#say')) return near(key === 'ArrowRight' ? ['might', 'soon', 'waiting', 'now'] : ['waiting', 'now', 'might', 'soon'], y);
+    if (!card) return key === 'ArrowDown' ? near(from === $('confirm') ? ['now', 'soon', 'waiting', 'might'] : ['soon', 'now', 'might', 'waiting'], 0) : key === 'ArrowLeft' ? $('confirm') : key === 'ArrowRight' ? $('add') : null;
+    const line = from.closest('.pick'), side = key === 'ArrowRight' ? 'nextElementSibling' : 'previousElementSibling';
+    if (key === 'ArrowDown' || key === 'ArrowUp') {
+      const to = (line || from)[key === 'ArrowDown' ? 'nextElementSibling' : 'previousElementSibling'];
+      if (to) return line ? to.children[Array.from(line.children).indexOf(from)] : to;
+    } else if (line && from[side]) return from[side];
+    const to = near((NEXT[card.id] || {})[key] || [], key === 'ArrowDown' ? 0 : key === 'ArrowUp' ? 1e4 : y);
+    if (to) return to;
+    if (key === 'ArrowUp') return card.id === 'now' || card.id === 'waiting' ? $('confirm') : $('add');
+    return key === 'ArrowRight' ? null : undo;
+  }
   function move(key) {
     const from = document.activeElement, within = open() || document;
     const all = Array.from(within.querySelectorAll('button, input, a.go')).filter(e => !e.disabled && e.offsetParent !== null || e.closest('#say:not([hidden])') && !e.hidden);
     if (!all.includes(from)) return focus(all.find(e => e.classList.contains('row')) || all[0]);
+    if (four.matches && !open()) {
+      const to = step(from, key);
+      if (to) focus(to); else if (key === 'ArrowDown') scrollTo(0, document.documentElement.scrollHeight);   // the notes at the foot
+      return;
+    }
     const a = from.getBoundingClientRect(), down = key === 'ArrowDown', up = key === 'ArrowUp', right = key === 'ArrowRight';
     let best = null, least = Infinity;
     for (const e of all) {
