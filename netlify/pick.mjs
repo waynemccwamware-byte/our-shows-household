@@ -14,7 +14,7 @@ const NOT = ['Fantasy', 'Supernatural', 'Science-Fiction', 'Horror', 'Children',
 const LEAST = 6.5, KNOWN = 90, MOST = 15, EACH = 5, DOWN = 1, TASTE = 0.6, RARE = 0.15, FIT = 3, LATE = 4;   // LATE: a season to start a series at is an earlier one
 
 /** Where what was looked up for the suggestions is kept. */
-export const KEPT = 'might/kept4';
+export const KEPT = 'might/kept5';
 
 export const plain = t => String(t || '').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^the /, '');
 
@@ -24,9 +24,9 @@ export function slim(e) {
   if (!s || e.number !== 1 || s.type !== 'Scripted') return null;
   const at = s.webChannel || s.network || {}, service = SERVICES[at.name], abroad = at.country && at.country.code !== 'US' && !s.webChannel;
   if (!service || abroad) return null;
-  if (s.language !== 'English' && service !== 'PBS') return null;
+  if (!s.language && service !== 'PBS') return null;
   const about = String(s.summary || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#0?39;/g, '’').replace(/\s+/g, ' ').trim();
-  return { id: s.id, title: s.name, service, season: e.season, since: e.airdate, genres: s.genres || [], rating: (s.rating && s.rating.average) || 0, known: s.weight || 0, about: short(about) };
+  return { id: s.id, title: s.name, service, season: e.season, since: e.airdate, genres: s.genres || [], rating: (s.rating && s.rating.average) || 0, known: s.weight || 0, about: short(about), ...(s.language && s.language !== 'English' && { lang: s.language }) };
 }
 /** Whole sentences up to about 260 letters. */
 export function short(t) {
@@ -39,8 +39,9 @@ export function short(t) {
  * {@code seen}: those they have watched, {id, title, service, genres, up}: a thumb up counts as a show on the list, one down against its kinds.
  * {@code taste}: what a service's own record says (taste.mjs), or null: its shows count for their kinds, all together as much as TASTE of what
  * the list and the thumbs say, and what was watched there isn't suggested, but for a season
- * past the last one they saw ({@code upto}). A movie comes from movies.mjs, a series from slim. */
-export function pick(fresh, list, kinds, no, seen = [], taste = null) {
+ * past the last one they saw ({@code upto}). {@code voices}: by id, whether one not in English ({@code lang}) can be heard in it: only 'dub' is let in,
+ * for they rarely watch with subtitles alone (Wayne, 29 Dec 2026); {@code trying} lets in those not asked about yet, to see which are worth asking. A movie comes from movies.mjs, a series from slim. */
+export function pick(fresh, list, kinds, no, seen = [], taste = null, voices = {}, trying = false) {
   const like = {}, on = {}, have = new Set(list.concat(seen).map(w => plain(w.title))), before = new Set(taste ? taste.watched : []), upto = (taste && taste.upto) || {}, ups = seen.filter(s => s.up);
   const told = list.map(w => kinds[plain(w.title)]).concat(ups.map(s => s.genres)).filter(k => k && k.length);
   const share = taste && taste.likes.length ? (told.length ? TASTE / (1 + TASTE) : 1) : 0;
@@ -55,7 +56,8 @@ export function pick(fresh, list, kinds, no, seen = [], taste = null) {
   for (const w of all) if (w.service) on[w.service] = (on[w.service] || 0) + 1 / all.length;
   const best = new Map();
   for (const s of fresh) {
-    const name = plain(s.title);
+    const name = plain(s.title), how = s.lang ? (voices[s.id] || {}).how : 'dub';
+    if (how !== 'dub' && !(trying && how === undefined)) continue;
     if (before.has(name) && !(!s.movie && upto[name] && s.season > upto[name])) continue;
     if (!s.movie && s.season >= LATE && !before.has(name)) continue;   // they never watched it, as far as is known
     if (have.has(name) || no.includes(s.id) || s.rating < LEAST || s.known < KNOWN || !s.genres.length) continue;

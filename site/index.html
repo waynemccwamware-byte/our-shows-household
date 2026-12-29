@@ -93,7 +93,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon</h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.11<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch.</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.12<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -110,7 +110,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 
 <div class="over" id="about" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="aboutHead">
   <h3 id="aboutHead"></h3><p id="aboutSay"></p>
-  <div class="acts"><a class="go" id="watch" target="_blank" rel="noopener"></a><button id="edit">Edit</button><button id="mark">Date is confirmed</button><button id="next">Wait for the next season</button><button id="remove">Remove</button><button class="shut">Close</button></div>
+  <div class="acts"><a class="go" id="watch" target="_blank" rel="noopener"></a><button id="edit">Edit</button><button id="tongue">Language</button><button id="mark">Date is confirmed</button><button id="next">Wait for the next season</button><button id="remove">Remove</button><button class="shut">Close</button></div>
 </div></div>
 <div class="over" id="check" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="checkHead">
   <h3 id="checkHead">Confirm dates</h3><p id="checkSay" aria-live="polite"></p><div class="moved" id="moved"></div><p id="unsure" class="from"></p>
@@ -120,6 +120,10 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
 <div class="over" id="meant" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="meantHead">
   <h3 id="meantHead">Did you mean…?</h3><p id="meantSay"></p><div id="names"></div>
   <div class="acts"><button id="mine">Keep mine</button></div>
+</div></div>
+<div class="over" id="voice" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="voiceHead">
+  <h3 id="voiceHead"></h3><p id="voiceSay"></p>
+  <div class="acts" id="voices"><button data-voice="en">In English</button><button data-voice="dub">Dubbed in English</button><button data-voice="sub">Subtitles only</button><button data-voice="">Let the app say</button><button class="shut">Close</button></div>
 </div></div>
 <div class="over" id="maybe" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="maybeHead">
   <h3 id="maybeHead"></h3><p id="maybeSay"></p><p id="maybeAbout"></p>
@@ -144,9 +148,9 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     ['The Land', 'Hulu', '2027-02-15'], ['Presumed Innocent', 'Apple', '2027-02-19'], ['The Morning Show', 'Apple', '2027-03-31'], ['Heated Rivalry', '', '', 'Spring?']]
     .map((a, i) => ({ id: 'demo' + i, title: a[0], service: a[1], when: a[2], note: a[3] || '', out: !!a[4] }));
 
-  let demoMight = [['The Quiet Harbor', 'Netflix', 1, '2026-11-06', 'Drama, Romance', 'A made-up movie, to show how one looks.', true], ['Miss Scarlet', 'PBS', 7, '2026-11-29', 'Drama, Crime, Mystery', 'A headstrong young woman in Victorian London takes over her father’s detective agency.'], ['Bad Monkey', 'Apple', 2, '2026-12-02', 'Drama, Comedy, Crime', 'A one-time detective is demoted to restaurant inspector in Southern Florida.'],
+  let demoMight = [['The Quiet Harbor', 'Netflix', 1, '2026-11-06', 'Drama, Romance', 'A made-up movie, to show how one looks.', true, 'Danish'], ['Miss Scarlet', 'PBS', 7, '2026-11-29', 'Drama, Crime, Mystery', 'A headstrong young woman in Victorian London takes over her father’s detective agency.'], ['Bad Monkey', 'Apple', 2, '2026-12-02', 'Drama, Comedy, Crime', 'A one-time detective is demoted to restaurant inspector in Southern Florida.'],
     ['Only Murders in the Building', 'Hulu', 6, '2026-12-08', 'Comedy, Crime, Mystery', ''], ['The Gilded Age', 'HBO', 4, '2026-11-01', 'Drama, History', ''], ['The Murder of JonBenét Ramsey', 'Netflix', 1, '2026-12-10', 'Drama, Crime', '']]
-    .map((a, i) => ({ id: i + 1, title: a[0], service: a[1], season: a[2], since: a[3], genres: a[4].split(', '), about: a[5], movie: a[6] }));
+    .map((a, i) => ({ id: i + 1, title: a[0], service: a[1], season: a[2], since: a[3], genres: a[4].split(', '), about: a[5], movie: a[6], ...(a[7] && { lang: a[7], how: 'dub' }) }));
   let demoNo = [];
 
   async function call(method, path, body) {
@@ -162,6 +166,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       if (w.title === 'The Land') return { is: 'same', service: 'Netflix' };
       return w.title === 'The Spot' ? { is: 'change', when: '2027-01-20' } : { is: w.service === 'PBS' || !w.when && !w.out ? 'unknown' : 'same' };
     }
+    if (DEMO && path === 'voice') return { voices: Object.fromEntries(demo.filter(w => w.title === 'Astrid' || w.title === 'Partners in Crime' || w.title === 'Slow Horses').map(w => [w.id, w.title === 'Astrid' ? { lang: 'French', how: 'sub' } : w.title === 'Slow Horses' ? { lang: 'Danish', how: 'dub' } : { lang: 'German', how: '' }])) };
     if (DEMO && path.startsWith('page')) return { link: '' };
     if (DEMO && path.startsWith('where')) return /river/i.test(path) ? { service: 'Netflix' } : /harbors/i.test(path) ? { fix: 'Harbor’s End', service: 'PBS', all: ['PBS'] } : /harbor/i.test(path) ? { why: 'none', near: [{ title: 'The Quiet Harbor', service: 'Netflix' }, { title: 'Harbour', service: '' }] } : { why: 'none' };
     if (DEMO) {   // nothing kept, nothing sent
@@ -185,11 +190,32 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       const news = JSON.stringify(got) !== JSON.stringify(list) || $('door').hidden === false || document.querySelector('main').hidden;
       list = got; $('door').hidden = true;
       if (news) draw();
+      hear();
       if (Date.now() - mightAt > 6 * 3600e3) look();
     } catch (e) {
       if (e.status === 401) door(e.why === 'new');
       else if (document.querySelector('main').hidden) { draw(); say('The list didn’t come. Check the connection.'); }
     }
+  }
+  // ---- what a show is spoken in: nothing is said of one in English ----------------------------------------------------
+  let voices = {}, voiceSoon, voiceFor = '';
+  const HOW = { dub: 'dubbed', sub: 'subtitles' };
+  /** 'French, dubbed'; what they said themselves comes first. */
+  function spoken(w) {
+    const v = w.lang ? w : voices[w.id] || {};
+    return w.voice === 'en' ? '' : [v.lang, HOW[w.voice || v.how]].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase());
+  }
+  /** Asked again only when a name or a service on the list is another. */
+  async function hear(tries = 0) {
+    const key = JSON.stringify(list.map(w => [w.id, w.title, w.service]).sort());
+    if (!tries && key === voiceFor) return;
+    voiceFor = key; clearTimeout(voiceSoon);
+    try {
+      const o = await call('GET', 'voice'), was = JSON.stringify(voices);
+      voices = o.voices || {};
+      if (JSON.stringify(voices) !== was && !document.querySelector('main').hidden && !open()) draw();
+      if (o.more && tries < 60) voiceSoon = setTimeout(() => hear(tries + 1), 2500);
+    } catch (e) { voiceFor = ''; }
   }
   // ---- shows you might like: the site looks them up, a part at a time when it has been a while -------------------------
   let might = [], fetched = 0, mightAt = 0, mightSoon, asking = false, acted = false;   // acted: one was taken off, so the list only gets shorter until they come in again
@@ -221,7 +247,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   function maybe(p) {
     cameFrom = document.activeElement; picked = p;
     $('maybeHead').textContent = p.title;
-    $('maybeSay').textContent = [p.service, kind(p), Shows.short(p.since), p.genres.join(', ')].filter(Boolean).join(' · ');
+    $('maybeSay').textContent = [p.service, spoken(p), kind(p), Shows.short(p.since), p.genres.join(', ')].filter(Boolean).join(' · ');
     $('maybeAbout').textContent = p.about; $('maybeAbout').hidden = !p.about;
     $('maybe').hidden = false; $('want').focus();
   }
@@ -257,6 +283,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
       draw(w.id);
       if (e.status === 401) door(e.why === 'new'); else say(e.why === 'full' ? 'The list is full.' : 'Not saved. Check the connection.');
     } finally { busy--; }
+    if (!gone) hear();
     if (!gone && !w.link) seek(w.id);
   }
   /** A show saved without its own page: the site looks for it, and Watch goes there from then on. Nothing is said if it isn't found. */
@@ -325,7 +352,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
         const b = document.createElement('button');
         b.className = 'row'; b.dataset.id = w.id;
         if (k === 'soon') { b.append(el('d', Shows.short(w.when))); b.classList.toggle('near', daysTo(w.when) <= 7); b.classList.toggle('sure', w.sure === w.when); }
-        b.append(el('t', w.title), el('s', [k === 'waiting' ? w.note : '', w.service].filter(Boolean).join(' · ')));
+        b.append(el('t', w.title), el('s', [k === 'waiting' ? w.note : '', w.service, spoken(w)].filter(Boolean).join(' · ')));
         b.onclick = () => about(w);
         return b;
       }) : [Object.assign(el('none', none[k]), { style: 'display:block' })]));
@@ -335,7 +362,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     $('might').lastElementChild.replaceChildren(...might.map(p => {
       const line = document.createElement('div'), b = document.createElement('button'), t = el('t', p.title);
       line.className = 'pick'; b.className = 'row'; b.dataset.id = 'might' + p.id;
-      t.append(' ', el('s', (p.service + ' · ' + kind(p)).replaceAll(' ', '\u00a0'))); b.append(t);
+      t.append(' ', el('s', [p.service, spoken(p), kind(p)].filter(Boolean).join(' · ').replaceAll(' ', '\u00a0'))); b.append(t);
       b.onclick = () => maybe(p);
       line.append(b, ...[true, false].map(up => {
         const h = document.createElement('button');
@@ -360,17 +387,17 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   }
 
   // ---- the sheets ---------------------------------------------------------------------------------------------------
-  const open = () => ['door', 'write', 'about', 'maybe', 'meant', 'check'].map($).find(e => !e.hidden);
+  const open = () => ['door', 'write', 'about', 'maybe', 'meant', 'check', 'voice'].map($).find(e => !e.hidden);
   function shut() {
     if (hearing) hearing.abort();
     checking++;
-    $('write').hidden = $('about').hidden = $('maybe').hidden = $('meant').hidden = $('check').hidden = true;
+    $('write').hidden = $('about').hidden = $('maybe').hidden = $('meant').hidden = $('check').hidden = $('voice').hidden = true;
     focus(cameFrom && (cameFrom.isConnected ? cameFrom : document.querySelector('[data-id="' + CSS.escape(cameFrom.dataset.id || '') + '"]')) || (TV && $('add')));
   }
   function door(isNew) {
     if (!$('door').hidden) return;
     checking++;
-    $('write').hidden = $('about').hidden = $('maybe').hidden = $('meant').hidden = $('check').hidden = true;
+    $('write').hidden = $('about').hidden = $('maybe').hidden = $('meant').hidden = $('check').hidden = $('voice').hidden = true;
     doorNew = isNew; list = []; might = []; mightAt = fetched = 0; acted = false; asOf();
     document.querySelector('main').hidden = document.querySelector('header').hidden = true;
     $('doorSay').textContent = isNew ? 'Choose a passcode for the household, six characters or more. Each TV, computer and phone asks for it once.' : 'The household passcode, once on this device.';
@@ -419,6 +446,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     if (picked && picked.when === w.when) w.sure = picked.sure;
     if (picked && !w.link && picked.title === w.title && picked.service === w.service) w.link = picked.link;
     if (picked && picked.named === w.title) w.named = w.title;
+    if (picked && picked.voice && picked.title === w.title) w.voice = picked.voice;
     if (!picked || picked.title !== w.title) typed.add(id);
     if (picked && picked.service && !w.service) sought.add([id, w.title, ''].join('|'));   // taken off on purpose
     change({ id, ...w }, false, isNew ? w.title + ' added' : 'Saved');
@@ -505,7 +533,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     cameFrom = document.activeElement; picked = w;
     const k = Shows.place(w, today());
     $('aboutHead').textContent = w.title;
-    $('aboutSay').textContent = [w.service, w.when ? (k === 'now' ? 'Since ' : '') + Shows.short(w.when) + (w.sure === w.when ? ', confirmed' : '') : w.out ? 'Out now' : w.note || 'No date yet'].filter(Boolean).join(' · ');
+    $('aboutSay').textContent = [w.service, spoken(w), w.when ? (k === 'now' ? 'Since ' : '') + Shows.short(w.when) + (w.sure === w.when ? ', confirmed' : '') : w.out ? 'Out now' : w.note || 'No date yet'].filter(Boolean).join(' · ');
     $('next').hidden = k !== 'now'; $('mark').hidden = k !== 'soon' || w.sure === w.when;
     // The TV's home screen keeps this page to itself: there the button waits until that can open the services (?opens).
     const at = k !== 'soon' && (!TV || ask.has('opens')) && Shows.watch(w);
@@ -514,11 +542,19 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     $('about').hidden = false; (at ? $('watch') : $('edit')).focus();
   }
   $('edit').onclick = () => write(picked);
+  $('tongue').onclick = () => {
+    const w = picked, v = voices[w.id] || {};
+    $('about').hidden = true;
+    $('voiceHead').textContent = w.title;
+    $('voiceSay').textContent = w.voice ? 'You said: ' + { en: 'in English', dub: 'dubbed in English', sub: 'subtitles only' }[w.voice] + '.' : v.lang ? 'The app found: ' + spoken(w) + '.' + (v.how ? '' : ' It couldn’t tell whether it’s dubbed.') : 'The app has it as English, or doesn’t know.';
+    $('voice').hidden = false; $('voices').firstElementChild.focus();
+  };
+  $('voices').querySelectorAll('[data-voice]').forEach(b => b.onclick = () => { const w = picked, voice = b.dataset.voice; shut(); change({ ...w, voice }, false, w.title + ': ' + b.textContent.toLowerCase().replace('english', 'English').replace('let the app say', 'the app says')); });
   $('mark').onclick = () => { const w = picked; shut(); change({ ...w, sure: w.when }, false, w.title + ': date confirmed'); };
   $('next').onclick = () => { const w = picked; shut(); change({ ...w, when: '', out: false, note: 'Next season' }, false, w.title + ' is waiting for its next season'); };
   $('remove').onclick = () => { const w = picked; shut(); change(w, true, w.title + ' removed'); if (TV) focus($('add')); };
   document.querySelectorAll('.shut').forEach(b => b.onclick = shut);
-  ['write', 'about', 'maybe', 'meant', 'check'].forEach(id => $(id).onclick = e => { if (e.target === $(id)) shut(); });
+  ['write', 'about', 'maybe', 'meant', 'check', 'voice'].forEach(id => $(id).onclick = e => { if (e.target === $(id)) shut(); });
 
   // ---- by voice, where the browser hears (Safari and Chrome on a Mac; the phone and the TV have it on their keyboards) ----
   const Ear = window.SpeechRecognition || window.webkitSpeechRecognition;
