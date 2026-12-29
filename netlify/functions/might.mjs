@@ -88,7 +88,7 @@ export default async (req, context) => {
   const picks = pick(fresh(), list, kinds, no, seen, taste, voices).map(({ score, known, ...p }) => ({ ...p, ...(p.lang && { how: 'dub' }) }));
   const at = Math.max(0, ...Object.values(days).map(d => d.at));   // when TVmaze last answered
   // ?why: whether the movies came, for when they don't show
-  const why = new URL(req.url).searchParams.has('why') ? { key: !!process.env.TMDB_KEY, movies: movies ? movies.shows.map(m => [m.title, m.service, m.since, m.rating, m.genres.join('/'), m.lang || ''].join(' | ')) : null, heard: fresh().filter(x => x.lang && voices[x.id]).map(x => [x.title, x.service, x.lang, voices[x.id].how || 'not known'].join(' | ')), others: kin.filter(x => x.lang).length } : undefined;
+  const why = new URL(req.url).searchParams.has('why') ? { key: !!process.env.TMDB_KEY, movies: movies ? movies.shows.map(m => [m.title, m.service, m.since, m.rating, m.genres.join('/'), m.lang || ''].join(' | ')) : null, heard: fresh().filter(x => x.lang && voices[x.id]).map(x => [x.title, x.service, x.lang, voices[x.id].how || 'not known'].join(' | ')), others: kin.filter(x => x.lang).length, thumbs: { up: seen.filter(x => x.up).length, down: seen.filter(x => !x.up).length, never: no.length } } : undefined;
   return answer({ picks, at, why, more: !failed && (titles.length + some.length < strange.length + due.length || !deaf.length && unasked().length > 0) });
 };
 

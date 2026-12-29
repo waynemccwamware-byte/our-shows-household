@@ -40,6 +40,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
+- v1.14 (29-Dec-2026): thumbs down given here take away at most half of the liking for a kind of show
 - v1.13.2 (29-Dec-2026): the four cards keep their places when there are no suggestions left
 - v1.13.1 (29-Dec-2026): with four cards, when the suggestions were updated and the version share one line that fits on the screen; TMDB's notice is below it
 - v1.13 (29-Dec-2026): on the TV, computers and iPads the four cards are two by two on one screen, in equal rows, each scrolling by itself; each title has its count

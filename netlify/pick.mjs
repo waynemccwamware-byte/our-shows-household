@@ -11,7 +11,7 @@ export const SERVICES = { 'PBS': 'PBS', 'PBS Passport': 'PBS', 'PBS Masterpiece'
   'NBC': 'NBC', 'CBS': 'CBS', 'ABC': 'ABC', 'FOX': 'Fox', 'AMC': 'AMC' };
 /** Kinds nothing on the list is like. One that comes onto the list is let in. */
 const NOT = ['Fantasy', 'Supernatural', 'Science-Fiction', 'Horror', 'Children', 'Anime', 'War', 'Western', 'Adult', 'Animation'];
-const LEAST = 6.5, KNOWN = 90, MOST = 15, EACH = 5, DOWN = 1, TASTE = 0.6, RARE = 0.15, FIT = 3, LATE = 4;   // LATE: a season to start a series at is an earlier one
+const LEAST = 6.5, KNOWN = 90, MOST = 15, EACH = 5, DOWN = 1, HELD = 0.5, TASTE = 0.6, RARE = 0.15, FIT = 3, LATE = 4;   // LATE: a season to start a series at is an earlier one. HELD: how much of what they like of a kind is left, however many thumbs down
 
 /** Where what was looked up for the suggestions is kept. */
 export const KEPT = 'might/kept5';
@@ -42,15 +42,20 @@ export function short(t) {
  * past the last one they saw ({@code upto}). {@code voices}: by id, whether one not in English ({@code lang}) can be heard in it: only 'dub' is let in,
  * for they rarely watch with subtitles alone (Wayne, 29 Dec 2026); {@code trying} lets in those not asked about yet, to see which are worth asking. A movie comes from movies.mjs, a series from slim. */
 export function pick(fresh, list, kinds, no, seen = [], taste = null, voices = {}, trying = false) {
-  const like = {}, on = {}, have = new Set(list.concat(seen).map(w => plain(w.title))), before = new Set(taste ? taste.watched : []), upto = (taste && taste.upto) || {}, ups = seen.filter(s => s.up);
+  const like = {}, less = {}, on = {}, have = new Set(list.concat(seen).map(w => plain(w.title))), before = new Set(taste ? taste.watched : []), upto = (taste && taste.upto) || {}, ups = seen.filter(s => s.up);
   const told = list.map(w => kinds[plain(w.title)]).concat(ups.map(s => s.genres)).filter(k => k && k.length);
   const share = taste && taste.likes.length ? (told.length ? TASTE / (1 + TASTE) : 1) : 0;
   for (const k of told) for (const g of k) like[g] = (like[g] || 0) + (1 - share) / told.length;
-  for (const s of seen) if (!s.up) for (const g of s.genres) like[g] = (like[g] || 0) - DOWN / Math.max(1, told.length);
+  for (const s of seen) if (!s.up) for (const g of s.genres) less[g] = (less[g] || 0) + DOWN / Math.max(1, told.length);
   const own = { ...like };   // only the list and the thumbs given here let in a kind that is in NOT
   if (share) {
     const all = taste.likes.reduce((n, l) => n + Math.abs(l.weight), 0);
     for (const l of taste.likes) for (const g of l.genres) like[g] = (like[g] || 0) + share * l.weight / all;
+  }
+  for (const g in less) {
+    const was = like[g] || 0;
+    own[g] = (own[g] || 0) - less[g];
+    like[g] = Math.max(was - less[g], was > 0 ? was * HELD : -Infinity);   // most of what they like is drama: without this, some twenty thumbs down on dramas left nothing (Wayne, 29 Dec 2026)
   }
   const all = list.concat(ups);
   for (const w of all) if (w.service) on[w.service] = (on[w.service] || 0) + 1 / all.length;
