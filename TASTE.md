@@ -51,3 +51,5 @@ and My List parts, not billing, devices or addresses. The app gets titles, kinds
 - Prime read and live (27 Dec 2026). Its `Viewing History.csv` misses some viewings that `Watch Events.csv` has: compare the two. Thumbs are in `Customer Feedback.csv`.
 - Next: the Apple record when it comes (Wayne drops it in the chat), then a copy of the app for Sean.
 - Not done: a movie given up on after some 20 minutes doesn't count against its kind yet. Season 4 and up of a series never watched is left out, and only close matches are shown, up to 15, however few: he saw the list filled up with looser ones and chose the short one (Wayne, 27 Dec 2026).
+
+**Language (Wayne, 29 Dec 2026):** good dubbing is fine, but they rarely watch a show that isn't in English without it. So a foreign show is suggested only when its service is known to have English audio (`netlify/voice.mjs`), which leaves out foreign shows on PBS and Hulu, whose audio nobody lists reliably.

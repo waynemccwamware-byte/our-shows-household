@@ -2,6 +2,7 @@ import { answer, house, known, store } from '../house.mjs';
 import { ask as tmdb, kindByTitle, kindsOf, recent } from '../movies.mjs';
 import { KEPT, pick, plain, short, slim } from '../pick.mjs';
 import { FROM, together } from '../taste.mjs';
+import { dubbed } from '../voice.mjs';
 
 /**
  * GET /api/might: up to fifteen shows, movies and series, from the last twelve months that are like the household's own (pick.mjs). DELETE /api/might/:id
@@ -9,7 +10,7 @@ import { FROM, together } from '../taste.mjs';
  * than 20 questions in 10 seconds): only titles on the list are sent, to learn what kind of show each is. What it said is kept, a
  * day at a time, so most looks ask nothing. A first one, or one after a long while, does a part and says `more`: ask again in 10 s.
  */
-const DAYS = 365, AT_ONCE = 16, AGAIN = 12 * 3600e3, OLD = 150 * 864e5, NO = 'might/no/', SEEN = 'might/seen/', RULES = 3;   // other rules on what is kept: the days are read again
+const DAYS = 365, AT_ONCE = 16, AGAIN = 12 * 3600e3, OLD = 150 * 864e5, NO = 'might/no/', SEEN = 'might/seen/', VOICES = 'voice/might', ASKS = 4, RULES = 3;   // other rules on what is kept: the days are read again
 const ask = async path => {
   const r = await fetch('https://api.tvmaze.com/' + path, { signal: AbortSignal.timeout(7000) });
   if (!r.ok) throw new Error('TVmaze ' + r.status);
@@ -28,8 +29,9 @@ export default async (req, context) => {
       if (!(req.headers.get('content-type') || '').startsWith('application/json')) return answer({ why: 'type' }, 415);
       const up = ((await req.json().catch(() => null)) || {}).up, kept = await s.get(KEPT, { type: 'json' });
       const show = Object.values((kept && kept.days) || {}).flatMap(d => d.shows).concat((kept && kept.movies && kept.movies.shows) || []).find(x => String(x.id) === id);
+      const its = show && show.lang && ((await s.get(VOICES, { type: 'json' })) || {})[id];
       if (typeof up !== 'boolean' || !show) return answer({ why: 'show' }, 400);
-      await s.setJSON(SEEN + id, { id: show.id, title: show.title, service: show.service, genres: show.genres, up, at: Date.now() });   // kept when its day is not
+      await s.setJSON(SEEN + id, { id: show.id, title: (its && its.title) || show.title, service: show.service, genres: show.genres, up, at: Date.now() });   // kept when its day is not
     }
     else return answer({ why: 'method' }, 405);
     return answer({ ok: true });
@@ -74,11 +76,20 @@ export default async (req, context) => {
     await s.setJSON(KEPT, { rules: RULES, days, kinds, kindsAt, movies: movies || null });
   }
   const no = turned.blobs.map(b => b.key.slice(NO.length)).map(x => (x[0] === 'm' ? x : Number(x)));
-  const picks = pick(dates.flatMap(d => (days[d] ? days[d].shows : [])).concat((movies && movies.shows.filter(m => m.since >= day(DAYS - 1))) || []), list, kinds, no, seen, taste).map(({ score, known, ...p }) => p);
+  const kin = dates.flatMap(d => (days[d] ? days[d].shows : [])).concat((movies && movies.shows.filter(m => m.since >= day(DAYS - 1))) || []);
+  // those not in English that would be offered if they can be heard in it: asked a few at a time, and kept (voice.mjs)
+  const heard = (await s.get(VOICES, { type: 'json' })) || {}, voices = {};
+  for (const x in heard) if (now - heard[x].at < (heard[x].how === 'dub' ? 90 : 14) * 864e5) voices[x] = heard[x];
+  const fresh = () => kin.map(x => (voices[x.id] && voices[x.id].title ? { ...x, title: voices[x.id].title } : x));
+  const unasked = () => pick(fresh(), list, kinds, no, seen, taste, voices, true).filter(p => p.lang && !voices[p.id]);
+  const ears = await Promise.allSettled(unasked().slice(0, ASKS).map(async p => { voices[p.id] = { ...(await dubbed(p)), at: now }; })), deaf = ears.filter(g => g.status === 'rejected');
+  if (deaf.length) console.log('voice: ' + deaf[0].reason.message);
+  if (ears.length > deaf.length) await s.setJSON(VOICES, voices);
+  const picks = pick(fresh(), list, kinds, no, seen, taste, voices).map(({ score, known, ...p }) => ({ ...p, ...(p.lang && { how: 'dub' }) }));
   const at = Math.max(0, ...Object.values(days).map(d => d.at));   // when TVmaze last answered
   // ?why: whether the movies came, for when they don't show
-  const why = new URL(req.url).searchParams.has('why') ? { key: !!process.env.TMDB_KEY, movies: movies ? movies.shows.map(m => [m.title, m.service, m.since, m.rating, m.genres.join('/')].join(' | ')) : null } : undefined;
-  return answer({ picks, at, why, more: !failed && titles.length + some.length < strange.length + due.length });
+  const why = new URL(req.url).searchParams.has('why') ? { key: !!process.env.TMDB_KEY, movies: movies ? movies.shows.map(m => [m.title, m.service, m.since, m.rating, m.genres.join('/'), m.lang || ''].join(' | ')) : null, heard: fresh().filter(x => x.lang && voices[x.id]).map(x => [x.title, x.service, x.lang, voices[x.id].how || 'not known'].join(' | ')), others: kin.filter(x => x.lang).length } : undefined;
+  return answer({ picks, at, why, more: !failed && (titles.length + some.length < strange.length + due.length || !deaf.length && unasked().length > 0) });
 };
 
 export const config = { path: ['/api/might', '/api/might/:id'], method: ['GET', 'POST', 'PUT', 'DELETE'] };

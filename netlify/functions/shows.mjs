@@ -24,6 +24,7 @@ export default async (req, context) => {
     if (show && link(w.link)) show.link = link(w.link);
     if (show) show.sure = show.when && w.sure === show.when ? show.when : '';   // the date that was confirmed: another date is not
     if (show && show.title && w.named === show.title) show.named = show.title;   // they were asked about the name, and keep it
+    if (show && ['en', 'dub', 'sub'].includes(w.voice)) show.voice = w.voice;   // how they say it is heard: before what is looked up
     if (!show || !show.title) return answer({ why: 'title' }, 400);
     if (!(await s.getMetadata('show/' + id)) && (await s.list({ prefix: 'show/' })).blobs.length >= MOST) return answer({ why: 'full' }, 409);
     await s.setJSON('show/' + id, show);

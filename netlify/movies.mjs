@@ -9,14 +9,23 @@ export const AT = { 'Netflix': 'Netflix', 'Netflix Standard with Ads': 'Netflix'
   'Apple TV': 'Apple', 'Apple TV+': 'Apple', 'Apple TV Plus': 'Apple', 'HBO Max': 'HBO', 'Max': 'HBO', 'PBS': 'PBS', 'PBS Masterpiece Amazon Channel': '', 'Tubi TV': 'Tubi', 'Tubi': 'Tubi' };
 const KIND = { 28: 'Action', 12: 'Adventure', 16: 'Animation', 35: 'Comedy', 80: 'Crime', 99: 'Documentary', 18: 'Drama', 10751: 'Family', 14: 'Fantasy', 36: 'History', 27: 'Horror',
   10402: 'Music', 9648: 'Mystery', 10749: 'Romance', 878: 'Science-Fiction', 53: 'Thriller', 10752: 'War', 37: 'Western' };
+const CODES = { cn: 'Cantonese', zh: 'Chinese', nb: 'Norwegian', xx: '' };
+/** 'French' for fr; '' for English, or none. */
+export function tongue(code) {
+  if (!code || code === 'en') return '';
+  if (code in CODES) return CODES[code];
+  try { const name = new Intl.DisplayNames(['en'], { type: 'language' }).of(code); return name === code ? '' : name; } catch (e) { return ''; }
+}
 const VOTES = 15, PAGES = 4;
+/** Other languages asked for: those that are often dubbed here. */
+const OTHER = 'fr|es|de|it|da|sv|no|nl|pt|ko|ja|pl|fi|is|tr|he';
 
 export const kindsOf = m => (m.genre_ids || (m.genres || []).map(g => g.id)).map(g => KIND[g]).filter(Boolean);
 
 /** A movie as kept, like a series in pick.mjs, or null. */
 export function movie(m, service, short) {
-  if (!m || !m.id || !m.title || !m.release_date || m.adult || m.original_language !== 'en' || (m.vote_count || 0) < VOTES) return null;
-  return { id: 'm' + m.id, movie: true, title: m.title, service, season: 1, since: m.release_date, genres: kindsOf(m), rating: Math.round((m.vote_average || 0) * 10) / 10, known: 100, about: short(m.overview || '') };
+  if (!m || !m.id || !m.title || !m.release_date || m.adult || (m.original_language !== 'en' && !tongue(m.original_language)) || (m.vote_count || 0) < VOTES) return null;
+  return { id: 'm' + m.id, movie: true, title: m.title, service, season: 1, since: m.release_date, genres: kindsOf(m), rating: Math.round((m.vote_average || 0) * 10) / 10, known: 100, about: short(m.overview || ''), ...(tongue(m.original_language) && { lang: tongue(m.original_language) }) };
 }
 
 export async function ask(path, params = {}) {
@@ -33,9 +42,9 @@ export async function recent(from, to, short) {
   const all = (await ask('watch/providers/movie', { watch_region: 'US' })).results, ids = {};
   for (const p of all) if (AT[p.provider_name]) (ids[AT[p.provider_name]] ||= []).push(p.provider_id);
   const out = new Map();
-  await Promise.all(Object.entries(ids).flatMap(([service, of]) => Array.from({ length: PAGES }, async (_, i) => {
+  await Promise.all(Object.entries(ids).flatMap(([service, of]) => Array.from({ length: PAGES + 1 }, async (_, i) => {
     const got = await ask('discover/movie', { watch_region: 'US', with_watch_providers: of.join('|'), with_watch_monetization_types: 'flatrate|free|ads', 'primary_release_date.gte': from,
-      'primary_release_date.lte': to, 'vote_count.gte': VOTES, with_original_language: 'en', include_adult: false, sort_by: 'popularity.desc', page: i + 1 });
+      'primary_release_date.lte': to, 'vote_count.gte': VOTES, with_original_language: i < PAGES ? 'en' : OTHER, include_adult: false, sort_by: 'popularity.desc', page: i < PAGES ? i + 1 : 1 });
     for (const m of got.results || []) { const x = movie(m, service, short); if (x && (!out.has(x.id) || service < out.get(x.id).service)) out.set(x.id, x); }
   })));
   return [...out.values()];

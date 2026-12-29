@@ -7,11 +7,11 @@ Netlify deploys this repo from `main`. **A push to `main` is the deploy.** Small
 branch preview first, then public on Wayne's OK.
 
 - `site/`: what is public. `index.html` is the page; `parse.js` reads a typed or spoken line into a show and formats dates.
-- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `dates` (Confirm dates, from TVmaze), `page` (a show's own page at its service), `taste` (what a service's own record says of the household).
+- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `dates` (Confirm dates, from TVmaze), `page` (a show's own page at its service), `taste` (what a service's own record says of the household), `voice` (what the shows are spoken in).
 - `netlify/house.mjs`, `pick.mjs`, `dates.mjs`, `first.mjs`: shared code for the functions. `first.mjs` is only the starting list, used once.
 - `site/help.html`: how to tailor the suggestions; anyone can read it, so no titles or names of ours in it.
 - `tools/test-parse.mjs`: run `node tools/test-parse.mjs` before any push that touches `parse.js`.
-- `tools/test-dates.mjs`, `tools/test-find.mjs`: the same for `netlify/dates.mjs` and `netlify/find.mjs`. `tools/test-taste.mjs`: for `netlify/pick.mjs` and `netlify/taste.mjs`.
+- `tools/test-dates.mjs`, `tools/test-find.mjs`: the same for `netlify/dates.mjs` and `netlify/find.mjs`. `tools/test-taste.mjs`: for `netlify/pick.mjs` and `netlify/taste.mjs`. `tools/test-voice.mjs`: for `netlify/voice.mjs`.
 - `package.json`: `@netlify/blobs`, which Netlify installs when it builds.
 
 ## Rules
@@ -27,6 +27,8 @@ branch preview first, then public on Wayne's OK.
 - A show's `link` is its own page at the service. It is looked up when a show is added (`netlify/find.mjs`), and by
   Confirm dates for those without; paste one into the line under Edit to set it yourself. Only a whole, single match counts: no link is better than the wrong show. Without
   one, the button searches the service, or opens its front door (HBO and Hulu take no link to a search). `netlify/links.mjs` says which sites are kept.
+- What a show is spoken in (`netlify/voice.mjs`): the language is TMDB's, the audio the Streaming Availability API's (Netlify setting `DUB_KEY`, free, 1,000 questions a month, so answers are kept).
+  "English" alone is not believed for a foreign show: PBS and Hulu say it of everything. Only English beside another language counts as dubbed. A show's `voice` (`en`, `dub`, `sub`) is what the household said, and comes first.
 - The TV's home screen (spiffyspaceman/parents-tv, `OurShows.java`) lets no other site open, so `?tv` hides the Watch button unless it also has `?opens`.
 - This repo is the only source. The copy in parents-tv (`web/our-shows`) is older: never publish from it.
 - Bump the version in the page footer with each change.
@@ -38,6 +40,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
+- v1.12 (29-Dec-2026): a show not in English says its language in every section, Ger, or Ger+ where it is dubbed into English (ISO 639-2/B codes; the show itself says it in full); Language on a show puts it right; Shows you might like has foreign shows too, but only those dubbed into English
 - v1.11 (27-Dec-2026): Shows you might like looks back twelve months, not six
 - v1.10.5 (27-Dec-2026): PBS viewing history counts toward the suggestions
 - v1.10.4 (27-Dec-2026): entries closer together on the TV
