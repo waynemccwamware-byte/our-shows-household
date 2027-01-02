@@ -7,8 +7,9 @@ Netlify deploys this repo from `main`. **A push to `main` is the deploy.** Small
 branch preview first, then public on Wayne's OK.
 
 - `site/`: what is public. `index.html` is the page; `parse.js` reads a typed or spoken line into a show and formats dates.
-- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `dates` (Confirm dates, from TVmaze), `page` (a show's own page at its service), `taste` (what a service's own record says of the household), `voice` (what the shows are spoken in), `preview` (their trailers).
+- `netlify/functions/`: `enter` (household passcode), `shows` (the shared list), `might` (suggestions, from TVmaze), `dates` (Confirm dates, from TVmaze), `page` (a show's own page at its service), `taste` (what a service's own record says of the household), `voice` (what the shows are spoken in), `preview` (their trailers), `star` (what a title said on the TV may be).
 - `netlify/house.mjs`, `pick.mjs`, `dates.mjs`, `first.mjs`: shared code for the functions. `first.mjs` is only the starting list, used once.
+- `site/star.html`: the small window the TV's star button opens over any app (parents-tv, `StarAdd.java`), `?from=Netflix` the app's service, `?demo` saves nothing. It ends by going to `done:title|line`, which the TV shows. `netlify/star.mjs` has its rules, `tools/test-star.mjs` tries them.
 - `site/help.html`: how to tailor the suggestions; anyone can read it, so no titles or names of ours in it.
 - `tools/test-parse.mjs`: run `node tools/test-parse.mjs` before any push that touches `parse.js`.
 - `tools/test-dates.mjs`, `tools/test-find.mjs`: the same for `netlify/dates.mjs` and `netlify/find.mjs`. `tools/test-taste.mjs`: for `netlify/pick.mjs` and `netlify/taste.mjs`. `tools/test-voice.mjs`: for `netlify/voice.mjs`. `tools/test-preview.mjs`: for `netlify/preview.mjs`.
@@ -41,6 +42,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
+- v1.17 (02-Jan-2027): a small page for the TV's star button: a title said or typed over any app is looked up, chosen and added
 - v1.16 (02-Jan-2027): Shows you might like has YouTube's free movies too, up to ten years old, with their year; Watch searches YouTube for them
 - v1.15 (29-Dec-2026): Watch preview on a show, in every section: its trailer or teaser plays under the buttons, in the show's own window, where there is one
 - v1.14 (29-Dec-2026): thumbs down given here take away at most half of the liking for a kind of show
