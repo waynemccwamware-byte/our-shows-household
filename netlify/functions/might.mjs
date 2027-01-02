@@ -1,11 +1,11 @@
 import { answer, house, known, store } from '../house.mjs';
-import { ask as tmdb, kindByTitle, kindsOf, recent } from '../movies.mjs';
+import { ask as tmdb, kindByTitle, kindsOf, oldest, recent, ROUND } from '../movies.mjs';
 import { KEPT, pick, plain, short, slim } from '../pick.mjs';
 import { FROM, together } from '../taste.mjs';
 import { dubbed } from '../voice.mjs';
 
 /**
- * GET /api/might: up to fifteen shows, movies and series, from the last twelve months that are like the household's own (pick.mjs). DELETE /api/might/:id
+ * GET /api/might: up to fifteen shows, movies and series, from the last twelve months (YouTube's free movies: ten years) that are like the household's own (pick.mjs). DELETE /api/might/:id
  * turns one down, POST {up} is a thumb up or down for one they have watched, PUT takes either back. The movies come from TMDB (movies.mjs), the series' premieres from TVmaze's free listings (CC BY-SA; it asks to be named, and for no more
  * than 20 questions in 10 seconds): only titles on the list are sent, to learn what kind of show each is. What it said is kept, a
  * day at a time, so most looks ask nothing. A first one, or one after a long while, does a part and says `more`: ask again in 10 s.
@@ -62,8 +62,8 @@ export default async (req, context) => {
   // the movies, twice a day at most; if TMDB is away, those from before do until they are too old to keep
   const day = n => new Date(now - 8 * 3600e3 - n * 864e5).toISOString().slice(0, 10);
   let news = false;
-  if (process.env.TMDB_KEY && !(movies && now - movies.at < AGAIN)) {
-    try { movies = { at: now, shows: await recent(day(DAYS - 1), day(0), short) }; news = true; } catch (e) { console.log('movies: ' + e.message); }
+  if (process.env.TMDB_KEY && !(movies && movies.round === ROUND && now - movies.at < AGAIN)) {
+    try { movies = { at: now, round: ROUND, shows: await recent(day(DAYS - 1), day(0), short) }; news = true; } catch (e) { console.log('movies: ' + e.message); }
   }
   if (movies && now - movies.at > OLD) movies = null;
   // TMDB lets nothing be kept past 6 months: what a thumb on a movie says of its kinds is asked again before then
@@ -76,7 +76,7 @@ export default async (req, context) => {
     await s.setJSON(KEPT, { rules: RULES, days, kinds, kindsAt, movies: movies || null });
   }
   const no = turned.blobs.map(b => b.key.slice(NO.length)).map(x => (x[0] === 'm' ? x : Number(x)));
-  const kin = dates.flatMap(d => (days[d] ? days[d].shows : [])).concat((movies && movies.shows.filter(m => m.since >= day(DAYS - 1))) || []);
+  const kin = dates.flatMap(d => (days[d] ? days[d].shows : [])).concat((movies && movies.shows.filter(m => m.since >= oldest(m.service, day(DAYS - 1), day(0)))) || []);
   // those not in English that would be offered if they can be heard in it: asked a few at a time, and kept (voice.mjs)
   const heard = (await s.get(VOICES, { type: 'json' })) || {}, voices = {};
   for (const x in heard) if (now - heard[x].at < (heard[x].how === 'dub' ? 90 : 14) * 864e5) voices[x] = heard[x];

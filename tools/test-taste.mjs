@@ -1,6 +1,7 @@
 // Made-up shows: how a service's own record leans the suggestions.
 import { pick } from '../netlify/pick.mjs';
-import { movie } from '../netlify/movies.mjs';
+import { movie, oldest, recent } from '../netlify/movies.mjs';
+import { link } from '../netlify/links.mjs';
 import { clean, together } from '../netlify/taste.mjs';
 let bad = 0, n = 0;
 const is = (what, got, want) => { n++; if (JSON.stringify(got) !== JSON.stringify(want)) { bad++; console.log('MISS', what, '->', JSON.stringify(got), 'not', JSON.stringify(want)); } };
@@ -52,5 +53,25 @@ is('season 3 of one never watched', at(3), 1);
 is('season 4 of one never watched', at(4), 0);
 is('a movie has no seasons', at(4, { movie: true }), 1);
 is('season 5 of one they like', pick([{ ...back, season: 5 }], list, kinds, [], [], clean({ likes: love.likes, watched: ['Again'], upto: { Again: 4 } })).length, 1);
+// YouTube's free movies: up to ten years old, asked for apart; what it rents is never asked for
+is('ten years for YouTube', [oldest('YouTube', '2026-01-02', '2027-01-02'), oldest('Netflix', '2026-01-02', '2027-01-02'), oldest('YouTube', '2027-03-01', '2028-02-29')], ['2017-01-02', '2026-01-02', '2018-02-28']);
+const asked = [], real = [globalThis.fetch, console.log];
+process.env.TMDB_KEY = 'test';
+const film = (id, release_date) => ({ id, title: 'F' + id, release_date, original_language: 'en', vote_count: 900, vote_average: 7.4, genre_ids: [18, 80], overview: 'A.' });
+globalThis.fetch = async url => {
+  const u = new URL(url), q = Object.fromEntries(u.searchParams);
+  if (u.pathname.endsWith('/watch/providers/movie')) return { ok: true, json: async () => ({ results: [[8, 'Netflix'], [235, 'YouTube Free'], [192, 'YouTube'], [188, 'YouTube Premium']].map(([provider_id, provider_name]) => ({ provider_id, provider_name })) }) };
+  asked.push(q);
+  return { ok: true, json: async () => ({ results: q.page !== '1' ? [] : q.with_watch_providers === '235' ? [film(1, '2019-05-10'), film(2, '2026-06-01')] : q.with_original_language === 'en' ? [film(2, '2026-06-01')] : [] }) };
+};
+console.log = () => {};
+const came = await recent('2026-01-02', '2027-01-02', t => t);
+[globalThis.fetch, console.log] = real;
+const tube = asked.filter(q => q.with_watch_providers === '235'), rest = asked.filter(q => q.with_watch_providers === '8');
+is('asked of YouTube', [tube.length, tube.every(q => q['primary_release_date.gte'] === '2017-01-02' && q['vote_average.gte'] === '6.8' && q['vote_count.gte'] === '150' && q.with_original_language === 'en')], [5, true]);
+is('the others as before', [rest.length, asked.length, rest.every(q => q['primary_release_date.gte'] === '2026-01-02' && !('vote_average.gte' in q) && q['vote_count.gte'] === '15'), rest.map(q => q.page + (q.with_original_language === 'en' ? 'en' : ''))], [5, 10, true, ['1en', '2en', '3en', '4en', '1']]);
+is('on both, it is the other service', came.map(m => [m.id, m.service]).sort(), [['m1', 'YouTube'], ['m2', 'Netflix']]);
+is('five from YouTube at most', pick(Array.from({ length: 12 }, (_, i) => ({ ...show(500 + i, 'T' + i, ['Drama', 'Crime']), id: 'm' + i, movie: true, service: 'YouTube' })), list, kinds, []).length, 5);
+is('its link is kept', link('https://www.youtube.com/results?search_query=X%202019'), 'https://www.youtube.com/results?search_query=X%202019');
 console.log(n, 'cases', bad, 'misses');
 process.exitCode = bad ? 1 : 0;

@@ -41,6 +41,7 @@ branch preview first, then public on Wayne's OK.
 
 ## Versions
 
+- v1.16 (02-Jan-2027): Shows you might like has YouTube's free movies too, up to ten years old, with their year; Watch searches YouTube for them
 - v1.15 (29-Dec-2026): Watch preview on a show, in every section: its trailer or teaser plays under the buttons, in the show's own window, where there is one
 - v1.14 (29-Dec-2026): thumbs down given here take away at most half of the liking for a kind of show
 - v1.13.2 (29-Dec-2026): the four cards keep their places when there are no suggestions left

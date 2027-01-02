@@ -17,6 +17,7 @@ up or down given on suggestions, now and in future.
 - **Loading a record:** each household's own Claude does it from the files, as here. No upload button.
 - **Two results:** a readable list for them to keep, and a data file for this app.
 - **Only shows released in the last 12 months** (6 until 27 Dec 2026, when Wayne widened it). No older ones, however good the match.
+  **But YouTube's own free movies may be up to 10 years old** (Wayne, 2 Jan 2027; he has Premium, so no ads): free ones only, nothing to rent or buy, rated 6.8 or more.
 - **Up to 15 suggestions.** The list gets shorter as they act on it, and fills up again the next time they come into the app.
 - **Outline first:** Wayne wants a clear outline of how it will work, and says yes to it, before anything is built.
 - New suggestions are shown to Wayne beside the old ones before they go live.

@@ -110,7 +110,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
   </div>
   <section id="soon"><h2>Coming soon<span class="n"></span></h2><div></div></section>
 </main>
-<footer><div id="asOf" hidden></div><div>Our Shows v1.15<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
+<footer><div id="asOf" hidden></div><div>Our Shows v1.16<span class="help"> · <a href="help.html">Help: tailor the suggestions</a></span></div><div class="tmdb"><img src="tmdb.svg" alt="TMDB" height="10"> This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB. Where a show streams comes from JustWatch. Dubbing from Streaming Availability API by Movie of the Night.</div></footer>
 
 <div class="over" id="door" hidden><form class="sheet">
   <h3>Our Shows</h3><p id="doorSay"></p>
@@ -167,7 +167,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     .map((a, i) => ({ id: 'demo' + i, title: a[0], service: a[1], when: a[2], note: a[3] || '', out: !!a[4] }));
 
   let demoMight = [['The Quiet Harbor', 'Netflix', 1, '2026-11-06', 'Drama, Romance', 'A made-up movie, to show how one looks.', true, 'Danish'], ['Miss Scarlet', 'PBS', 7, '2026-11-29', 'Drama, Crime, Mystery', 'A headstrong young woman in Victorian London takes over her father’s detective agency.'], ['Bad Monkey', 'Apple', 2, '2026-12-02', 'Drama, Comedy, Crime', 'A one-time detective is demoted to restaurant inspector in Southern Florida.'],
-    ['Only Murders in the Building', 'Hulu', 6, '2026-12-08', 'Comedy, Crime, Mystery', ''], ['The Gilded Age', 'HBO', 4, '2026-11-01', 'Drama, History', ''], ['The Murder of JonBenét Ramsey', 'Netflix', 1, '2026-12-10', 'Drama, Crime', '']]
+    ['Only Murders in the Building', 'Hulu', 6, '2026-12-08', 'Comedy, Crime, Mystery', ''], ['The Gilded Age', 'HBO', 4, '2026-11-01', 'Drama, History', ''], ['The Murder of JonBenét Ramsey', 'Netflix', 1, '2026-12-10', 'Drama, Crime', ''], ['The Long Ferry', 'YouTube', 1, '2019-05-10', 'Drama, Mystery', 'A made-up older movie, to show how one from YouTube looks.', true]]
     .map((a, i) => ({ id: i + 1, title: a[0], service: a[1], season: a[2], since: a[3], genres: a[4].split(', '), about: a[5], movie: a[6], ...(a[7] && { lang: a[7], how: 'dub' }) }));
   let demoNo = [];
 
@@ -341,7 +341,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     draw();
     try { await (up === undefined ? call(down ? 'DELETE' : 'PUT', 'might/' + p.id) : call('POST', 'might/' + p.id, { up })); return true; } catch (e) { say('Not saved. Check the connection.'); acted = false; look(); return false; }
   }
-  const kind = p => (p.movie ? 'Movie' : p.season > 1 ? 'Season ' + p.season : 'New series');
+  const kind = p => (p.movie ? 'Movie' + (p.service === 'YouTube' ? ' ' + p.since.slice(0, 4) : '') : p.season > 1 ? 'Season ' + p.season : 'New series');
   function maybe(p) {
     cameFrom = document.activeElement; picked = p;
     $('maybeHead').textContent = p.title;
@@ -350,7 +350,7 @@ footer { color: var(--t2); font-size: .72em; padding: 16px var(--pad) 0; }
     $('maybe').hidden = false; $('want').focus();
   }
   $('want').onclick = async () => {
-    const p = picked, w = { id: crypto.randomUUID(), title: p.title, service: p.service, when: '', note: '', out: true };
+    const p = picked, w = { id: crypto.randomUUID(), title: p.title, service: p.service, when: '', note: '', out: true, ...(p.service === 'YouTube' && { link: Shows.tube(p.title + ' ' + p.since.slice(0, 4)) }) };   // its year tells it from others of its name
     shut();
     p.was = might.indexOf(p); might = might.filter(x => x.id !== p.id); acted = true;
     await change(w, false, p.title + ' added', async () => { await change(w, true); turn(p, false); });

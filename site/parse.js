@@ -186,11 +186,14 @@ var Shows = (function () {
     return w.title + (w.service ? ', ' + w.service : plain ? ', ,' : '') + (at ? (plain ? ' ' : ', ') + at : '');
   }
   /** Where to watch it: {url, own}. own: its own page; without one a search for it, or the service's front door, where a search can't be linked to. */
-  const FIND = { Netflix: 'https://www.netflix.com/search?q=', Prime: 'https://www.primevideo.com/search?phrase=', Apple: 'https://tv.apple.com/us/search?term=', PBS: 'https://www.pbs.org/search/?q=' };
+  const FIND = { Netflix: 'https://www.netflix.com/search?q=', Prime: 'https://www.primevideo.com/search?phrase=', Apple: 'https://tv.apple.com/us/search?term=', PBS: 'https://www.pbs.org/search/?q=',
+    YouTube: 'https://www.youtube.com/results?search_query=' };
+  /** A search at YouTube, kept as a movie's link with its year in it: which video it is, nobody lists. */
+  const tube = words => FIND.YouTube + encodeURIComponent(words);
   const DOOR = { HBO: 'https://play.hbomax.com/', Hulu: 'https://www.hulu.com/', 'Disney+': 'https://www.disneyplus.com/', Peacock: 'https://www.peacocktv.com/', 'Paramount+': 'https://www.paramountplus.com/',
     BritBox: 'https://www.britbox.com/', Acorn: 'https://acorn.tv/', 'AMC+': 'https://www.amcplus.com/', Tubi: 'https://tubitv.com/' };
   function watch(w) {
-    if (w.link) return { url: w.link, say: w.service ? 'Watch on ' + w.service : 'Watch' };
+    if (w.link) return { url: w.link, say: w.link.startsWith(FIND.YouTube) ? 'Find on YouTube' : w.service ? 'Watch on ' + w.service : 'Watch' };
     if (FIND[w.service]) return { url: FIND[w.service] + encodeURIComponent(w.title), say: 'Find on ' + w.service };
     return DOOR[w.service] ? { url: DOOR[w.service], say: 'Open ' + w.service } : null;
   }
@@ -205,5 +208,5 @@ var Shows = (function () {
     g.waiting.sort(byTitle);
     return g;
   }
-  return { parse, line, place, sorted, iso, day, short, watch };
+  return { parse, line, place, sorted, iso, day, short, watch, tube };
 })();
