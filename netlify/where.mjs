@@ -56,7 +56,7 @@ export function channel(title, found) {
   return s && (s.webChannel || s.status !== 'Ended') ? SERVICES[(s.webChannel || s.network || {}).name] || '' : '';
 }
 
-async function maze(title) {
+export async function maze(title) {
   const r = await fetch('https://api.tvmaze.com/search/shows?q=' + encodeURIComponent(title), { signal: AbortSignal.timeout(5000) });
   if (!r.ok) throw new Error('TVmaze ' + r.status);
   return r.json();

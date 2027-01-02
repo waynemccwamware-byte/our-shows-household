@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Add to Our Shows</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+/* The TV's star button: a small window over the app they are in (parents-tv, StarAdd). ?from= is that app's service; ?demo keeps and sends nothing. */
+* { box-sizing: border-box; margin: 0; }
+html { background: transparent; color: #fff; font: 400 20px/1.3 Roboto, system-ui, sans-serif; color-scheme: dark; }
+body { padding: 14px; overflow: hidden; }
+#box { background: #171a20; border-radius: 16px; padding: 20px 22px 22px; box-shadow: 0 4px 14px #000a; }
+h1 { font-size: 24px; font-weight: 400; }
+#from, #say, .s { color: #ffffffb3; font-size: 16px; }
+#from { margin-bottom: 14px; } #say:not(:empty) { margin-top: 12px; }
+input, button { display: block; width: 100%; font: inherit; color: inherit; border: 0; border-radius: 12px; padding: 11px 16px; text-align: left; outline: 2.5px solid transparent; }
+input { background: #0c0e12; } input::placeholder { color: #ffffff99; }
+button { background: #ffffff14; margin-top: 10px; } .s { display: block; }
+button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:focus { outline-color: #ebaf34; } button:focus { background: #ffffff26; }
+[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div id="box">
+  <h1>Add to Our Shows</h1><p id="from"></p>
+  <form id="form"><input id="title" aria-label="Title" placeholder="Say or type the title" maxlength="120" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="search"></form>
+  <div id="list"></div><p id="say" role="status"></p>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), ask = new URLSearchParams(location.search), DEMO = ask.has('demo');
+  const from = (ask.get('from') || '').slice(0, 24), plain = t => t.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^the /, '');
+  let have = [], turn = 0, saving = false;
+  $('from').textContent = from ? 'From ' + from : '';
+  $('from').hidden = !from;
+  async function call(method, path, body) {
+    if (DEMO) return path.startsWith('star') ? { shows: /none/i.test(path) ? [] : [{ title: 'Harbor Lights', kind: 'Series', year: '2025', service: '', when: '' }, { title: 'Harbor Lights', kind: 'Movie', year: '2019', service: '', when: '' }, { title: 'The Quiet Harbor', kind: 'Series', year: '2027', service: 'PBS', when: '2027-03-07' }] } : { shows: [{ title: 'The Quiet Harbor', service: 'PBS' }] };
+    const r = await fetch('/api/' + path, { method, credentials: 'same-origin', signal: AbortSignal.timeout(15000), headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) });
+    const o = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(o.why || r.status), { why: o.why, status: r.status });
+    return o;
+  }
+  /** The TV shows the note and closes the window. */
+  const done = (title, line) => { location.href = 'done:' + encodeURIComponent(title) + '|' + encodeURIComponent(line); };
+  const wrong = e => { $('say').textContent = e.status === 401 ? 'Open Our Shows on Home once and give the passcode there first.' : e.why === 'full' ? 'The list is full.' : 'No answer. Check the connection.'; };
+  function button(words, small, act) {
+    const b = document.createElement('button');
+    b.append(words);
+    if (small) b.append(Object.assign(document.createElement('span'), { className: 's', textContent: small }));
+    b.onclick = act;
+    return b;
+  }
+  function again() {
+    turn++; $('list').replaceChildren(); $('say').textContent = ''; $('form').hidden = false; $('title').value = ''; $('title').focus();
+  }
+  async function look(title) {
+    const mine = ++turn;
+    $('say').textContent = 'Looking for ' + title + '…';
+    let shows = [];
+    try { shows = (await call('GET', 'star?title=' + encodeURIComponent(title))).shows; } catch (e) {
+      if (mine !== turn) return;
+      if (e.status === 401) return wrong(e);   // the lookup down: what was said can still be saved
+    }
+    if (mine !== turn) return;
+    $('say').textContent = ''; $('form').hidden = true;
+    const exact = shows.some(s => plain(s.title) === plain(title));
+    $('list').replaceChildren(...shows.slice(0, exact ? 4 : 3).map(s => button(s.title, [s.kind, s.year].filter(Boolean).join(' · '), () => save(s))),
+      ...(exact ? [] : [button('“' + title + '”', 'Add it just as it is', () => save({ title, service: '', when: '' }))]), button('Say it again', '', again));
+    $('list').firstElementChild.focus();
+  }
+  async function save(s) {
+    if (saving) return;
+    const was = have.find(w => plain(w.title) === plain(s.title));
+    if (was) return done(s.title, 'Already on your list');
+    saving = true; $('say').textContent = 'Saving…';
+    try {
+      let service = from || s.service;
+      if (!service) service = (await call('GET', 'where?title=' + encodeURIComponent(s.title)).catch(() => ({}))).service || '';
+      await call('PUT', 'shows/' + crypto.randomUUID(), { title: s.title, service, when: s.when, note: '', out: !s.when });
+      done(s.title, ['Added to Our Shows', s.when ? 'Coming soon' : 'Watch now', service].filter(Boolean).join(' · '));
+    } catch (e) { wrong(e); }
+    saving = false;
+  }
+  $('form').onsubmit = e => { e.preventDefault(); const t = $('title').value.trim(); if (t) look(t); };
+  addEventListener('keydown', e => {
+    const all = [...document.querySelectorAll('#form:not([hidden]) input, #list button')], at = all.indexOf(document.activeElement);
+    const to = e.key === 'ArrowDown' ? at + 1 : e.key === 'ArrowUp' ? at - 1 : -1;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (all[to]) all[to].focus(); }
+  });
+  $('title').focus();
+  call('GET', 'shows').then(o => { have = o.shows; }).catch(e => { if (e.status === 401) wrong(e); });
+})();
+</script>
+</body>
+</html>
